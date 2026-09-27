@@ -94,22 +94,22 @@
         </a>
       </div>
       <!-- \u641c\u5c0b\u8f38\u5165\u6846\u8207\u6309\u9215\u5340 (Mobile Responsive) -->
-      <div class="flex flex-col sm:flex-row items-stretch gap-2.5 max-w-xl">
+      <form id="studentLookupForm" role="search" autocomplete="off" data-form-type="other" data-1p-ignore data-lpignore="true" onsubmit="event.preventDefault(); StudentPortal.doSearch();" class="flex flex-col sm:flex-row items-stretch gap-2.5 max-w-xl">
         <div class="relative flex-1">
-          <input type="text" id="studentIdInput" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off" oninput="AdminPortal.handleInputClearBtn('studentIdInput')" placeholder="\u8acb\u8f38\u5165\u5b8c\u6574\u5b78\u865f (\u4f8b\u5982: 121053109)..." class="w-full pl-4 pr-9 py-2.5 rounded-lg border border-slate-300 text-sm font-semibold focus:border-blue-600 focus:ring-1 focus:ring-blue-600 focus:outline-none bg-slate-50 text-slate-900 font-mono transition-all placeholder:text-slate-400 placeholder:font-sans">
+          <input type="text" id="studentIdInput" name="student_lookup_identifier" role="searchbox" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-form-type="other" data-1p-ignore data-lpignore="true" data-bwignore="true" oninput="AdminPortal.handleInputClearBtn('studentIdInput')" placeholder="\u8acb\u8f38\u5165\u5b8c\u6574\u5b78\u865f (\u4f8b\u5982: 121053109)..." class="w-full pl-4 pr-9 py-2.5 rounded-lg border border-slate-300 text-sm font-semibold focus:border-blue-600 focus:ring-1 focus:ring-blue-600 focus:outline-none bg-slate-50 text-slate-900 font-mono transition-all placeholder:text-slate-400 placeholder:font-sans">
           <button type="button" id="studentIdInputClearBtn" onclick="AdminPortal.clearSearchInput('studentIdInput')" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200/80 hover:bg-slate-300 text-slate-500 hover:text-slate-700 transition-all flex items-center justify-center cursor-pointer text-xs font-bold shrink-0 z-10" title="\u6e05\u9664\u5167\u5bb9">\u2715</button>
         </div>
         <div class="flex items-center gap-2">
-          <button data-student-search-button onclick="StudentPortal.doSearch()" class="flex-1 sm:w-28 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold py-2.5 rounded-lg text-sm sm:text-[15px] shadow-sm transition-colors flex items-center justify-center gap-1.5 shrink-0 cursor-pointer tracking-wide min-h-[44px]">
+          <button type="submit" data-student-search-button class="flex-1 sm:w-28 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold py-2.5 rounded-lg text-sm sm:text-[15px] shadow-sm transition-colors flex items-center justify-center gap-1.5 shrink-0 cursor-pointer tracking-wide min-h-[44px]">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
             \u67e5\u8a62
           </button>
-          <button onclick="StudentPortal.clearSearch()" class="flex-1 sm:w-28 bg-white hover:bg-slate-50 text-slate-700 font-bold py-2.5 rounded-lg text-sm sm:text-[15px] shadow-sm border border-slate-200 transition-colors flex items-center justify-center gap-1.5 shrink-0 cursor-pointer tracking-wide min-h-[44px]">
+          <button type="button" onclick="StudentPortal.clearSearch()" class="flex-1 sm:w-28 bg-white hover:bg-slate-50 text-slate-700 font-bold py-2.5 rounded-lg text-sm sm:text-[15px] shadow-sm border border-slate-200 transition-colors flex items-center justify-center gap-1.5 shrink-0 cursor-pointer tracking-wide min-h-[44px]">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
             \u6e05\u9664
           </button>
         </div>
-      </div>
+      </form>
     </div>
     <!-- \u9810\u8a2d\u63d0\u793a\u5361\u7247 -->
     <div id="studentQueryEmpty" class="bg-slate-50 rounded-lg border border-slate-200 border-dashed p-8 sm:p-12 text-center mt-6">
@@ -134,7 +134,7 @@
         </div>
         <!-- \u95dc\u9375\u5b57\u641c\u5c0b\u6846 -->
         <div class="relative w-full md:w-80">
-          <input type="text" id="announcementSearchInput" oninput="StudentPortal.handleAnnouncementSearch()" placeholder="\u641c\u5c0b\u516c\u544a\u6a19\u984c\u6216\u5167\u6587..." class="w-full pl-4 pr-10 py-2.5 rounded-xl border border-slate-200/90 text-sm font-medium focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100 bg-slate-50/70 text-slate-800 transition-all placeholder:text-slate-400">
+          <input type="text" id="announcementSearchInput" name="announcement_search_query" role="searchbox" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-form-type="other" data-1p-ignore data-lpignore="true" data-bwignore="true" oninput="StudentPortal.handleAnnouncementSearch()" placeholder="\u641c\u5c0b\u516c\u544a\u6a19\u984c\u6216\u5167\u6587..." class="w-full pl-4 pr-10 py-2.5 rounded-xl border border-slate-200/90 text-sm font-medium focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100 bg-slate-50/70 text-slate-800 transition-all placeholder:text-slate-400">
           <button type="button" id="announcementSearchClearBtn" onclick="StudentPortal.clearAnnouncementSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200/80 hover:bg-slate-300 text-slate-500 transition-all flex items-center justify-center cursor-pointer text-[11px] font-bold z-10">\u2715</button>
         </div>
       </div>
@@ -376,7 +376,7 @@
             <!-- \u641c\u5c0b\u6846 -->
             <div class="relative flex-1 min-w-[220px]">
               <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-              <input type="text" id="rosterSearchInput" oninput="AdminPortal.handleInputClearBtn('rosterSearchInput')" placeholder="\u641c\u5c0b\u5b78\u751f\u59d3\u540d / \u5b78\u865f..." class="w-full pl-10 pr-9 py-2.5 bg-white rounded-xl border border-slate-200 text-sm font-medium focus:border-blue-600 focus:outline-none placeholder:text-slate-400 shadow-2xs">
+              <input type="text" id="rosterSearchInput" name="roster_search_query" role="searchbox" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-form-type="other" data-1p-ignore data-lpignore="true" data-bwignore="true" oninput="AdminPortal.handleInputClearBtn('rosterSearchInput')" placeholder="\u641c\u5c0b\u5b78\u751f\u59d3\u540d / \u5b78\u865f..." class="w-full pl-10 pr-9 py-2.5 bg-white rounded-xl border border-slate-200 text-sm font-medium focus:border-blue-600 focus:outline-none placeholder:text-slate-400 shadow-2xs">
               <button type="button" id="rosterSearchInputClearBtn" onclick="AdminPortal.clearSearchInput('rosterSearchInput')" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200/80 hover:bg-slate-300 text-slate-500 hover:text-slate-700 transition-all flex items-center justify-center cursor-pointer text-xs font-bold shrink-0 z-10" title="\u6e05\u9664\u641c\u5c0b\u5167\u5bb9">\u2715</button>
             </div>
             <!-- \u5e74\u7d1a (\u5be6\u8cea\u7d81\u5b9a JS \u5e74\u7d1a\u9023\u52d5\u7be9\u9078) -->
@@ -445,7 +445,7 @@
             <!-- \u641c\u5c0b\u6846 -->
             <div class="relative flex-1 min-w-[220px]">
               <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-              <input type="text" id="thresholdSearchInput" oninput="AdminPortal.handleInputClearBtn('thresholdSearchInput')" placeholder="\u641c\u5c0b\u5b78\u751f\u59d3\u540d / \u5b78\u865f..." class="w-full pl-10 pr-9 py-2.5 bg-white rounded-xl border border-slate-200 text-sm font-medium focus:border-blue-600 focus:outline-none placeholder:text-slate-400 shadow-2xs">
+              <input type="text" id="thresholdSearchInput" name="threshold_search_query" role="searchbox" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-form-type="other" data-1p-ignore data-lpignore="true" data-bwignore="true" oninput="AdminPortal.handleInputClearBtn('thresholdSearchInput')" placeholder="\u641c\u5c0b\u5b78\u751f\u59d3\u540d / \u5b78\u865f..." class="w-full pl-10 pr-9 py-2.5 bg-white rounded-xl border border-slate-200 text-sm font-medium focus:border-blue-600 focus:outline-none placeholder:text-slate-400 shadow-2xs">
               <button type="button" id="thresholdSearchInputClearBtn" onclick="AdminPortal.clearSearchInput('thresholdSearchInput')" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200/80 hover:bg-slate-300 text-slate-500 hover:text-slate-700 transition-all flex items-center justify-center cursor-pointer text-xs font-bold shrink-0 z-10" title="\u6e05\u9664\u641c\u5c0b\u5167\u5bb9">\u2715</button>
             </div>
             <!-- \u5e74\u7d1a -->
@@ -524,7 +524,7 @@
                 <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                   <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                 </div>
-                <input type="text" id="individualSearchInput" oninput="AdminPortal.handleInputClearBtn('individualSearchInput')" onkeyup="if(event.key === 'Enter') AdminPortal.searchIndividualRecord()" placeholder="\u8f38\u5165\u5b8c\u6574\u5b78\u865f\u6216\u59d3\u540d" class="w-full pl-11 pr-10 py-3 rounded-xl border border-slate-300 text-base font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm transition-all">
+              <input type="text" id="individualSearchInput" name="individual_record_search_query" role="searchbox" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-form-type="other" data-1p-ignore data-lpignore="true" data-bwignore="true" oninput="AdminPortal.handleInputClearBtn('individualSearchInput')" onkeyup="if(event.key === 'Enter') AdminPortal.searchIndividualRecord()" placeholder="\u8f38\u5165\u5b8c\u6574\u5b78\u865f\u6216\u59d3\u540d" class="w-full pl-11 pr-10 py-3 rounded-xl border border-slate-300 text-base font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm transition-all">
                 <button type="button" id="individualSearchInputClearBtn" onclick="AdminPortal.clearSearchInput('individualSearchInput')" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-200/80 hover:bg-slate-300 text-slate-500 hover:text-slate-700 transition-all flex items-center justify-center cursor-pointer text-xs font-bold shrink-0 z-10" title="\u6e05\u9664\u641c\u5c0b\u5167\u5bb9">\u2715</button>
               </div>
             </div>
@@ -621,7 +621,7 @@
           <div class="flex flex-wrap items-center gap-3">
             <div class="relative flex-1 min-w-[260px]">
               <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-              <input type="text" id="recordsSearchInput" oninput="AdminPortal.handleInputClearBtn('recordsSearchInput'); AdminPortal.resetRecordsPageAndRender()" placeholder="\u641c\u5c0b\u5b78\u751f\u59d3\u540d / \u5b78\u865f..." class="w-full pl-10 pr-9 py-2.5 bg-white rounded-xl border border-slate-200 text-sm font-medium focus:border-blue-600 focus:outline-none placeholder:text-slate-400 shadow-2xs">
+              <input type="text" id="recordsSearchInput" name="fitness_record_search_query" role="searchbox" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-form-type="other" data-1p-ignore data-lpignore="true" data-bwignore="true" oninput="AdminPortal.handleInputClearBtn('recordsSearchInput'); AdminPortal.resetRecordsPageAndRender()" placeholder="\u641c\u5c0b\u5b78\u751f\u59d3\u540d / \u5b78\u865f..." class="w-full pl-10 pr-9 py-2.5 bg-white rounded-xl border border-slate-200 text-sm font-medium focus:border-blue-600 focus:outline-none placeholder:text-slate-400 shadow-2xs">
               <button type="button" id="recordsSearchInputClearBtn" onclick="AdminPortal.clearSearchInput('recordsSearchInput')" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200/80 hover:bg-slate-300 text-slate-500 hover:text-slate-700 transition-all flex items-center justify-center cursor-pointer text-xs font-bold shrink-0 z-10" title="\u6e05\u9664\u641c\u5c0b\u5167\u5bb9">\u2715</button>
             </div>
             <select id="recordsSemesterFilter" onchange="AdminPortal.resetRecordsPageAndRender()" class="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-700 focus:border-blue-600 focus:outline-none shadow-2xs min-w-[175px]">
@@ -685,7 +685,7 @@
       <div id="erpView_risk" class="hidden corp-card p-6">
         <div class="flex flex-col md:flex-row gap-3 mb-4">
           <div class="flex-1 relative">
-            <input type="text" id="riskSearchInput" placeholder="\u641c\u5c0b\u5b78\u865f\u3001\u59d3\u540d\u6216\u73ed\u7d1a..." oninput="AdminPortal.handleInputClearBtn('riskSearchInput')" onkeyup="AdminPortal.resetRiskPageAndRender()" class="w-full pl-4 pr-9 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400">
+            <input type="text" id="riskSearchInput" name="risk_student_search_query" role="searchbox" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-form-type="other" data-1p-ignore data-lpignore="true" data-bwignore="true" placeholder="\u641c\u5c0b\u5b78\u865f\u3001\u59d3\u540d\u6216\u73ed\u7d1a..." oninput="AdminPortal.handleInputClearBtn('riskSearchInput')" onkeyup="AdminPortal.resetRiskPageAndRender()" class="w-full pl-4 pr-9 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400">
             <button type="button" id="riskSearchInputClearBtn" onclick="AdminPortal.clearSearchInput('riskSearchInput')" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200/80 hover:bg-slate-300 text-slate-500 hover:text-slate-700 transition-all flex items-center justify-center cursor-pointer text-xs font-bold shrink-0 z-10" title="\u6e05\u9664\u5167\u5bb9">\u2715</button>
           </div>
           <div class="w-full md:w-32">
@@ -728,7 +728,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1.5fr)_minmax(150px,1fr)_minmax(160px,1fr)_130px_150px_150px_auto] gap-2.5 mb-4">
           <div class="relative">
             <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-            <input id="auditSearchInput" type="text" oninput="AdminPortal.renderAuditLogs()" placeholder="\u641c\u5c0b\u64cd\u4f5c\u4eba\u3001\u5e33\u865f\u3001\u52d5\u4f5c\u6216\u5167\u5bb9" class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400">
+            <input id="auditSearchInput" type="text" name="audit_log_search_query" role="searchbox" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-form-type="other" data-1p-ignore data-lpignore="true" data-bwignore="true" oninput="AdminPortal.renderAuditLogs()" placeholder="\u641c\u5c0b\u64cd\u4f5c\u4eba\u3001\u5e33\u865f\u3001\u52d5\u4f5c\u6216\u5167\u5bb9" class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400">
           </div>
           <select id="auditOperatorFilter" onchange="AdminPortal.renderAuditLogs()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-700 focus:bg-white focus:outline-none focus:border-blue-400">
             <option value="">\u6240\u6709\u64cd\u4f5c\u4eba</option>
@@ -1044,7 +1044,7 @@
         <div>
           <label for="carryoverSourceStudentId" class="mb-1.5 block font-bold text-slate-700">\u820a\u5b78\u865f</label>
           <div class="flex gap-2">
-            <input id="carryoverSourceStudentId" type="text" inputmode="numeric" autocomplete="off" placeholder="\u8f38\u5165\u820a\u5b78\u865f" onkeydown="if(event.key==='Enter'){event.preventDefault();AdminPortal.loadCarryoverSourcePreview()}" class="min-w-0 flex-1 rounded-xl border border-slate-300 px-4 py-2.5 font-mono font-bold text-slate-900 focus:border-blue-500 focus:outline-none">
+            <input id="carryoverSourceStudentId" type="text" name="carryover_source_student_id" inputmode="numeric" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-form-type="other" data-1p-ignore data-lpignore="true" data-bwignore="true" placeholder="\u8f38\u5165\u820a\u5b78\u865f" onkeydown="if(event.key==='Enter'){event.preventDefault();AdminPortal.loadCarryoverSourcePreview()}" class="min-w-0 flex-1 rounded-xl border border-slate-300 px-4 py-2.5 font-mono font-bold text-slate-900 focus:border-blue-500 focus:outline-none">
             <button type="button" onclick="AdminPortal.loadCarryoverSourcePreview()" class="rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 font-bold text-blue-700 transition-colors hover:bg-blue-100">\u8f09\u5165\u8cc7\u6599</button>
           </div>
         </div>
@@ -1549,7 +1549,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block font-bold text-slate-700 mb-1">\u76ee\u6a19\u5b78\u751f\u5b78\u865f <span class="text-rose-500">*</span></label>
-            <input type="text" id="addRecordStudentId" onkeyup="AdminPortal.lookupAddRecordStudentInfo()" placeholder="\u8f38\u5165\u5b78\u865f (\u5982: 110001001)" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl font-mono text-sm focus:border-teal-500 focus:outline-none">
+              <input type="text" id="addRecordStudentId" name="new_record_student_id" inputmode="numeric" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-form-type="other" data-1p-ignore data-lpignore="true" data-bwignore="true" onkeyup="AdminPortal.lookupAddRecordStudentInfo()" placeholder="\u8f38\u5165\u5b78\u865f (\u5982: 110001001)" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl font-mono text-sm focus:border-teal-500 focus:outline-none">
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">\u6aa2\u6e2c\u5b78\u671f <span class="text-rose-500">*</span></label>
@@ -1675,11 +1675,11 @@
       <div class="space-y-4 mb-6 text-left">
         <div class="relative">
             <svg class="w-5 h-5 text-emerald-600 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-            <input type="text" id="adminAccountInput" autocomplete="username" aria-label="\u5e33\u865f" placeholder="\u5e33\u865f" class="w-full pl-11 pr-4 py-3 rounded-2xl border border-slate-200 bg-slate-50/40 text-sm font-semibold text-slate-900 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 focus:bg-white focus:outline-none transition-colors placeholder:text-slate-400 placeholder:font-normal">
+            <input type="text" id="adminAccountInput" name="username" autocomplete="username" aria-label="\u5e33\u865f" placeholder="\u5e33\u865f" disabled class="w-full pl-11 pr-4 py-3 rounded-2xl border border-slate-200 bg-slate-50/40 text-sm font-semibold text-slate-900 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 focus:bg-white focus:outline-none transition-colors placeholder:text-slate-400 placeholder:font-normal">
         </div>
         <div class="relative">
             <svg class="w-5 h-5 text-emerald-600 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-            <input type="password" id="adminPasswordInput" autocomplete="current-password" aria-label="\u5bc6\u78bc" placeholder="\u5bc6\u78bc" class="w-full pl-11 pr-11 py-3 rounded-2xl border border-slate-200 bg-slate-50/40 text-sm font-semibold text-slate-900 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 focus:bg-white focus:outline-none transition-colors placeholder:text-slate-400 placeholder:font-normal">
+            <input type="password" id="adminPasswordInput" name="password" autocomplete="current-password" aria-label="\u5bc6\u78bc" placeholder="\u5bc6\u78bc" disabled class="w-full pl-11 pr-11 py-3 rounded-2xl border border-slate-200 bg-slate-50/40 text-sm font-semibold text-slate-900 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 focus:bg-white focus:outline-none transition-colors placeholder:text-slate-400 placeholder:font-normal">
             <button type="button" onclick="AdminPortal.togglePasswordVisibility()" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors focus:outline-none" aria-label="\u5207\u63db\u5bc6\u78bc\u986f\u793a">
               <svg id="pwdEyeIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
             </button>
@@ -1807,12 +1807,12 @@
         </div>
         <div>
           <label for="accountInputUsername" class="block font-bold text-slate-700 mb-1">\u767b\u5165\u5e33\u865f <span class="text-rose-500">*</span></label>
-          <input type="text" id="accountInputUsername" maxlength="64" autocomplete="username" placeholder="\u4f8b\u5982\uff1astaff01" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl font-mono text-slate-900 text-sm focus:border-purple-500 focus:outline-none">
+          <input type="text" id="accountInputUsername" maxlength="64" autocomplete="username" placeholder="\u4f8b\u5982\uff1astaff01" disabled class="w-full px-4 py-2.5 border border-slate-300 rounded-xl font-mono text-slate-900 text-sm focus:border-purple-500 focus:outline-none">
           <p class="text-[11px] text-slate-500 mt-1">\u767b\u5165\u6642\u53ea\u9700\u8f38\u5165\u5e33\u865f\uff1b\u7cfb\u7d71\u6703\u5b89\u5168\u5c0d\u61c9 Firebase \u5167\u90e8\u4fe1\u7bb1\u3002</p>
         </div>
         <div>
           <label for="accountInputPassword" class="block font-bold text-slate-700 mb-1">\u8a2d\u5b9a\uff0f\u91cd\u8a2d\u767b\u5165\u5bc6\u78bc</label>
-          <input type="password" id="accountInputPassword" minlength="8" autocomplete="new-password" placeholder="\u81f3\u5c11 8 \u78bc" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl font-mono text-slate-900 text-sm focus:border-purple-500 focus:outline-none">
+          <input type="password" id="accountInputPassword" minlength="8" autocomplete="new-password" placeholder="\u81f3\u5c11 8 \u78bc" disabled class="w-full px-4 py-2.5 border border-slate-300 rounded-xl font-mono text-slate-900 text-sm focus:border-purple-500 focus:outline-none">
           <p id="accountPasswordHint" class="text-[11px] leading-relaxed text-slate-500 mt-1">\u5bc6\u78bc\u53ea\u6703\u9001\u5f80 Firebase Authentication\uff0c\u4e0d\u6703\u5132\u5b58\u5728 Firestore \u6216 GitHub\u3002</p>
         </div>
         <div>
@@ -1849,15 +1849,15 @@
       <form class="space-y-4 text-sm" onsubmit="event.preventDefault(); AdminPortal.changeOwnPassword();">
         <div>
           <label for="selfPasswordCurrent" class="block font-bold text-slate-700 mb-1">\u76ee\u524d\u5bc6\u78bc <span class="text-rose-500">*</span></label>
-          <input type="password" id="selfPasswordCurrent" required autocomplete="current-password" placeholder="\u8f38\u5165\u76ee\u524d\u767b\u5165\u5bc6\u78bc" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl font-mono text-slate-900 text-sm focus:border-purple-500 focus:outline-none">
+          <input type="password" id="selfPasswordCurrent" required autocomplete="current-password" placeholder="\u8f38\u5165\u76ee\u524d\u767b\u5165\u5bc6\u78bc" disabled class="w-full px-4 py-2.5 border border-slate-300 rounded-xl font-mono text-slate-900 text-sm focus:border-purple-500 focus:outline-none">
         </div>
         <div>
           <label for="selfPasswordNew" class="block font-bold text-slate-700 mb-1">\u65b0\u5bc6\u78bc <span class="text-rose-500">*</span></label>
-          <input type="password" id="selfPasswordNew" required minlength="8" autocomplete="new-password" placeholder="\u81f3\u5c11 8 \u78bc" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl font-mono text-slate-900 text-sm focus:border-purple-500 focus:outline-none">
+          <input type="password" id="selfPasswordNew" required minlength="8" autocomplete="new-password" placeholder="\u81f3\u5c11 8 \u78bc" disabled class="w-full px-4 py-2.5 border border-slate-300 rounded-xl font-mono text-slate-900 text-sm focus:border-purple-500 focus:outline-none">
         </div>
         <div>
           <label for="selfPasswordConfirm" class="block font-bold text-slate-700 mb-1">\u518d\u6b21\u8f38\u5165\u65b0\u5bc6\u78bc <span class="text-rose-500">*</span></label>
-          <input type="password" id="selfPasswordConfirm" required minlength="8" autocomplete="new-password" placeholder="\u518d\u6b21\u8f38\u5165\u76f8\u540c\u7684\u65b0\u5bc6\u78bc" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl font-mono text-slate-900 text-sm focus:border-purple-500 focus:outline-none">
+          <input type="password" id="selfPasswordConfirm" required minlength="8" autocomplete="new-password" placeholder="\u518d\u6b21\u8f38\u5165\u76f8\u540c\u7684\u65b0\u5bc6\u78bc" disabled class="w-full px-4 py-2.5 border border-slate-300 rounded-xl font-mono text-slate-900 text-sm focus:border-purple-500 focus:outline-none">
           <p class="text-[11px] leading-relaxed text-slate-500 mt-1.5">\u5bc6\u78bc\u53ea\u6703\u9001\u5f80 Firebase Authentication\uff0c\u4e0d\u6703\u5132\u5b58\u5728 Firestore \u6216 GitHub\u3002</p>
         </div>
         <div class="flex gap-3 pt-3">

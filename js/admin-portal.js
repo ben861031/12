@@ -119,15 +119,35 @@ window.AdminPortal = {
   },
   showLoginModal() {
     const modal = document.getElementById('adminLoginModal');
-    if (modal) modal.classList.remove('hidden');
     const accInput = document.getElementById('adminAccountInput');
     const pwdInput = document.getElementById('adminPasswordInput');
-    if (accInput) accInput.value = '';
-    if (pwdInput) pwdInput.value = '';
+    if (accInput) {
+      accInput.disabled = false;
+      accInput.value = '';
+    }
+    if (pwdInput) {
+      pwdInput.disabled = false;
+      pwdInput.value = '';
+    }
+    if (modal) {
+      modal.classList.remove('hidden');
+      window.setTimeout(() => accInput?.focus(), 0);
+    }
   },
   hideLoginModal() {
     const modal = document.getElementById('adminLoginModal');
     if (modal) modal.classList.add('hidden');
+    const accInput = document.getElementById('adminAccountInput');
+    const pwdInput = document.getElementById('adminPasswordInput');
+    if (accInput) {
+      accInput.value = '';
+      accInput.disabled = true;
+    }
+    if (pwdInput) {
+      pwdInput.value = '';
+      pwdInput.disabled = true;
+      pwdInput.type = 'password';
+    }
   },
   togglePasswordVisibility() {
     const pwdInput = document.getElementById('adminPasswordInput');
@@ -2770,7 +2790,10 @@ window.AdminPortal = {
     }
     ['selfPasswordCurrent', 'selfPasswordNew', 'selfPasswordConfirm'].forEach(id => {
       const input = document.getElementById(id);
-      if (input) input.value = '';
+      if (input) {
+        input.disabled = false;
+        input.value = '';
+      }
     });
     const hint = document.getElementById('selfPasswordAccountHint');
     if (hint) {
@@ -2787,7 +2810,10 @@ window.AdminPortal = {
     document.getElementById('selfPasswordModal')?.classList.add('hidden');
     ['selfPasswordCurrent', 'selfPasswordNew', 'selfPasswordConfirm'].forEach(id => {
       const input = document.getElementById(id);
-      if (input) input.value = '';
+      if (input) {
+        input.value = '';
+        input.disabled = true;
+      }
     });
   },
   async changeOwnPassword() {
@@ -2917,7 +2943,10 @@ window.AdminPortal = {
       accountInput.classList.toggle('opacity-60', Boolean(account));
       accountInput.classList.toggle('cursor-not-allowed', Boolean(account));
     }
-    if (passwordInput) passwordInput.value = '';
+    if (passwordInput) {
+      passwordInput.disabled = false;
+      passwordInput.value = '';
+    }
     if (roleSelect) roleSelect.value = account?.role || 'staff';
     if (enabledInput) enabledInput.checked = account ? account.enabled !== false : true;
     if (passwordHint) passwordHint.textContent = account
@@ -2929,6 +2958,13 @@ window.AdminPortal = {
   closeAdminAccountModal() {
     const modal = document.getElementById('adminAccountEditModal');
     if (modal) modal.classList.add('hidden');
+    const accountInput = document.getElementById('accountInputUsername');
+    const passwordInput = document.getElementById('accountInputPassword');
+    if (accountInput) accountInput.disabled = true;
+    if (passwordInput) {
+      passwordInput.value = '';
+      passwordInput.disabled = true;
+    }
     this.editingAccountId = null;
   },
   async saveAdminAccountModal() {

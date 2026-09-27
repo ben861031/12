@@ -1,7 +1,8 @@
 window.StudentPortal = {
   init() {
     const searchInput = document.getElementById('studentIdInput');
-    if (searchInput) {
+    const searchForm = document.getElementById('studentLookupForm');
+    if (searchInput && !searchForm) {
       searchInput.addEventListener('keypress', (e) => {
         if (e.key === 'Enter') this.doSearch();
       });
