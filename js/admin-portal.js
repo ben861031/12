@@ -1149,18 +1149,51 @@ window.AdminPortal = {
     if (modal) modal.classList.remove('hidden');
   },
   renderThresholdSemesterCheckboxes(semMap) {
-    const defaultSems = ["1101", "1102", "1111", "1112", "1121", "1122", "1131", "1132"];
     const container = document.getElementById('thresholdSemesterCheckboxes');
     if (!container) return;
-    container.innerHTML = defaultSems.map(sem => {
-      const isChecked = Number(semMap[sem]) === 1;
+    const normalizedSemMap = {};
+    Object.entries(semMap || {}).forEach(([semester, value]) => {
+      const normalized = window.FitnessStore.normalizeSemester(semester);
+      if (normalized) normalizedSemMap[normalized] = Number(value) === 1 ? 1 : 0;
+    });
+    const studentRecordMap = {};
+    window.FitnessStore.getFitnessRecords(this.editingStudentId).forEach(record => {
+      const normalized = window.FitnessStore.normalizeSemester(record.semester);
+      if (!normalized) return;
+      studentRecordMap[normalized] = (record.status === '\u5408\u683c' || record.status === '\u514d\u6e2c' || record.isPassed === true) ? 1 : 0;
+    });
+    const knownSemesters = new Set([
+      ...Object.keys(normalizedSemMap),
+      ...Object.keys(studentRecordMap),
+      ...Object.keys(window.FitnessStore.settings.importHistory || {})
+        .map(semester => window.FitnessStore.normalizeSemester(semester))
+        .filter(Boolean),
+      ...window.FitnessStore.getFitnessRecords()
+        .map(record => window.FitnessStore.normalizeSemester(record.semester))
+        .filter(Boolean)
+    ]);
+    const currentSemester = window.FitnessStore.normalizeSemester(window.FitnessStore.settings.currentSemester);
+    if (currentSemester) knownSemesters.add(currentSemester);
+    const semesters = Array.from(knownSemesters).sort((a, b) => Number(a) - Number(b));
+    const rangeLabel = document.getElementById('thresholdSemesterRangeLabel');
+    if (rangeLabel) {
+      rangeLabel.textContent = semesters.length > 1
+        ? `\u5404\u5b78\u671f\u901a\u904e\u8a3b\u8a18 (${semesters[0]} \uff5e ${semesters[semesters.length - 1]})`
+        : semesters.length === 1
+          ? `\u5404\u5b78\u671f\u901a\u904e\u8a3b\u8a18 (${semesters[0]})`
+          : '\u5404\u5b78\u671f\u901a\u904e\u8a3b\u8a18\uff08\u76ee\u524d\u5c1a\u7121\u5b78\u671f\u8cc7\u6599\uff09';
+    }
+    container.innerHTML = semesters.map(sem => {
+      const isChecked = Object.prototype.hasOwnProperty.call(studentRecordMap, sem)
+        ? studentRecordMap[sem] === 1
+        : normalizedSemMap[sem] === 1;
       return `
         <label class="flex items-center gap-1.5 p-1.5 rounded border bg-white cursor-pointer hover:bg-slate-100">
           <input type="checkbox" data-sem-key="${sem}" ${isChecked ? 'checked' : ''} class="w-4 h-4 rounded text-blue-600 border-slate-300">
           <span class="font-mono text-xs font-bold text-slate-700">${sem}</span>
         </label>
       `;
-    }).join('');
+    }).join('') || '<p class="col-span-4 py-2 text-center text-xs font-bold text-slate-400">\u5c1a\u7121\u53ef\u986f\u793a\u7684\u5b78\u671f</p>';
   },
   closeThresholdEditModal() {
     const modal = document.getElementById('thresholdEditModal');
@@ -1754,8 +1787,9 @@ window.AdminPortal = {
     const records = window.FitnessStore.getFitnessRecords(studentId);
     const record = records.find(r => String(r.semester) === String(semester));
     if (!record) return;
+    this.editingRecordOriginalSemester = String(semester).trim();
     document.getElementById('editRecordStudentId').textContent = studentId;
-    document.getElementById('editRecordSemester').textContent = semester;
+    document.getElementById('editRecordSemester').value = semester;
     if (document.getElementById('editRecordHeight')) {
       document.getElementById('editRecordHeight').value = record.scores?.height || record.height || '';
     }
@@ -1774,11 +1808,20 @@ window.AdminPortal = {
   closeRecordEditModal() {
     const modal = document.getElementById('recordEditModal');
     if (modal) modal.classList.add('hidden');
+    this.editingRecordOriginalSemester = '';
   },
   saveRecordEdit() {
     const studentId = document.getElementById('editRecordStudentId').textContent;
-    const semester = document.getElementById('editRecordSemester').textContent;
-    if (!studentId || !semester) return;
+    const semesterInput = document.getElementById('editRecordSemester');
+    const originalSemester = String(this.editingRecordOriginalSemester || '').trim();
+    const semester = window.FitnessStore.normalizeSemester(semesterInput?.value);
+    if (!studentId || !originalSemester) return;
+    if (!semester) {
+      this.showToast('\u5b78\u671f\u683c\u5f0f\u4e0d\u6b63\u78ba\uff0c\u8acb\u8f38\u5165\u6c11\u570b\u5b78\u5e74\u8207\u5b78\u671f\uff0c\u4f8b\u5982 1122 \u6216 112-2\u3002', 'warning');
+      if (semesterInput) semesterInput.focus();
+      return;
+    }
+    if (semesterInput) semesterInput.value = semester;
     const height = document.getElementById('editRecordHeight') ? document.getElementById('editRecordHeight').value.trim() : '';
     const weight = document.getElementById('editRecordWeight') ? document.getElementById('editRecordWeight').value.trim() : '';
     const sitAndReach = document.getElementById('editRecordSitAndReach').value.trim();
@@ -1787,15 +1830,20 @@ window.AdminPortal = {
     const cardio = document.getElementById('editRecordCardio').value.trim();
     const status = document.getElementById('editRecordStatus').value;
     const updatedData = {
+      semester: semester,
       scores: { height, weight, sitAndReach, standingLongJump, sitUps, cardio },
       status: status,
       isPassed: (status === '\u5408\u683c' || status === '\u514d\u6e2c') // sync for legacy logic
     };
-    const success = window.FitnessStore.updateFitnessRecord(studentId, semester, updatedData);
-    if (success) {
-      this.showToast('\u6aa2\u6e2c\u7d00\u9304\u5df2\u66f4\u65b0\uff0c\u4e26\u5df2\u91cd\u65b0\u7d50\u7b97\u7562\u696d\u9580\u6abb', 'success');
+    const result = window.FitnessStore.updateFitnessRecord(studentId, originalSemester, updatedData);
+    if (result?.success) {
+      const semesterMessage = result.semesterChanged ? `\uff0c\u5b78\u671f\u5df2\u7531 ${originalSemester} \u66f4\u6b63\u70ba ${semester}` : '';
+      this.showToast(`\u6aa2\u6e2c\u7d00\u9304\u5df2\u66f4\u65b0${semesterMessage}\uff0c\u4e26\u5df2\u91cd\u65b0\u7d50\u7b97\u7562\u696d\u9580\u6abb`, 'success');
       this.closeRecordEditModal();
       this.renderRecordsManagement(); // \u91cd\u65b0\u6e32\u67d3\u7576\u524d\u5217\u8868
+    } else if (result?.reason === 'duplicate') {
+      this.showToast(`\u5b78\u865f ${studentId} \u5728 ${semester} \u5b78\u671f\u5df2\u6709\u6aa2\u6e2c\u7d00\u9304\uff0c\u7121\u6cd5\u91cd\u8907\u5efa\u7acb\u3002`, 'warning');
+      if (semesterInput) semesterInput.focus();
     } else {
       this.showToast('\u66f4\u65b0\u5931\u6557\uff0c\u627e\u4e0d\u5230\u8a72\u7b46\u7d00\u9304', 'danger');
     }
@@ -1844,14 +1892,28 @@ window.AdminPortal = {
   },
   saveNewRecord() {
     const studentId = document.getElementById('addRecordStudentId').value.trim();
-    const semester = document.getElementById('addRecordSemester').value.trim();
-    if (!studentId || !semester) {
+    const semesterInput = document.getElementById('addRecordSemester');
+    const semester = window.FitnessStore.normalizeSemester(semesterInput.value);
+    if (!studentId || !semesterInput.value.trim()) {
       this.showToast('\u8acb\u8f38\u5165\u76ee\u6a19\u5b78\u751f\u5b78\u865f\u8207\u6aa2\u6e2c\u5b78\u671f\uff01', 'warning');
       return;
     }
+    if (!semester) {
+      this.showToast('\u5b78\u671f\u683c\u5f0f\u4e0d\u6b63\u78ba\uff0c\u8acb\u8f38\u5165\u6c11\u570b\u5b78\u5e74\u8207\u5b78\u671f\uff0c\u4f8b\u5982 1122 \u6216 112-2\u3002', 'warning');
+      semesterInput.focus();
+      return;
+    }
+    semesterInput.value = semester;
     const student = window.FitnessStore.getStudentById(studentId);
     if (!student) {
       this.showToast(`\u67e5\u7121\u5b78\u865f ${studentId} \u7684\u5b78\u751f\uff0c\u8acb\u5148\u81f3\u3010\u5b78\u751f\u540d\u518a\u3011\u532f\u5165\u6216\u65b0\u589e\u8a72\u5b78\u751f\uff01`, 'error');
+      return;
+    }
+    const duplicateRecord = window.FitnessStore.getFitnessRecords(student.studentId)
+      .some(record => window.FitnessStore.normalizeSemester(record.semester) === semester);
+    if (duplicateRecord) {
+      this.showToast(`${student.name} \u5728 ${semester} \u5b78\u671f\u5df2\u6709\u6aa2\u6e2c\u7d00\u9304\uff0c\u8acb\u6539\u7528\u300c\u7de8\u8f2f\u300d\u529f\u80fd\u3002`, 'warning');
+      semesterInput.focus();
       return;
     }
     const height = document.getElementById('addRecordHeight') ? document.getElementById('addRecordHeight').value.trim() : '';

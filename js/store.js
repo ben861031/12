@@ -660,6 +660,12 @@ window.FitnessStore = {
       }
     }, 1200);
   },
+  normalizeSemester(value) {
+    const raw = String(value || '').trim();
+    const compact = raw.replace(/[\s\-_/]/g, '');
+    if (!/^\d{4}$/.test(compact) || !/[12]$/.test(compact)) return '';
+    return compact;
+  },
   saveFitnessRecord(record) {
     if (!record || !record.studentId) return false;
     const records = this.getFitnessRecords();
@@ -676,21 +682,39 @@ window.FitnessStore = {
   updateFitnessRecord(studentId, semester, updatedData, operatorName = '') {
     operatorName = operatorName || this.getCurrentOperatorName();
     const records = this.getFitnessRecords();
-    const index = records.findIndex(r => String(r.studentId) === String(studentId) && String(r.semester) === String(semester));
-    if (index === -1) return false;
+    const normalizedStudentId = String(studentId || '').trim();
+    const originalSemester = String(semester || '').trim();
+    const nextSemester = this.normalizeSemester(updatedData?.semester ?? originalSemester);
+    if (!normalizedStudentId || !originalSemester || !nextSemester) {
+      return { success: false, reason: 'invalid' };
+    }
+    const index = records.findIndex(r => String(r.studentId).trim() === normalizedStudentId && String(r.semester).trim() === originalSemester);
+    if (index === -1) return { success: false, reason: 'not_found' };
+    const duplicateIndex = records.findIndex((r, recordIndex) => (
+      recordIndex !== index
+      && String(r.studentId).trim() === normalizedStudentId
+      && this.normalizeSemester(r.semester) === nextSemester
+    ));
+    if (duplicateIndex !== -1) return { success: false, reason: 'duplicate' };
+    const semesterChanged = originalSemester !== nextSemester;
     records[index] = {
       ...records[index],
-      ...updatedData
+      ...updatedData,
+      studentId: normalizedStudentId,
+      semester: nextSemester
     };
     this.saveFitnessRecords(records);
-    this.recalculateStudentPassCount(studentId);
+    this.recalculateStudentPassCount(normalizedStudentId);
+    if (semesterChanged) this.updateImportHistory(nextSemester);
     this.addAuditLog({
       operator: operatorName,
       action: '\u7de8\u8f2f\u6aa2\u6e2c\u7d00\u9304',
-      studentId: studentId,
-      details: `\u4fee\u6539 ${semester} \u5b78\u671f\u6210\u7e3e\uff0c\u72c0\u614b\u8a2d\u70ba [${updatedData.status || records[index].status}]`
+      studentId: normalizedStudentId,
+      details: semesterChanged
+        ? `\u66f4\u6b63\u6aa2\u6e2c\u5b78\u671f\uff1a${originalSemester} \u2192 ${nextSemester}\uff1b\u72c0\u614b\u8a2d\u70ba [${updatedData.status || records[index].status}]`
+        : `\u4fee\u6539 ${nextSemester} \u5b78\u671f\u6210\u7e3e\uff0c\u72c0\u614b\u8a2d\u70ba [${updatedData.status || records[index].status}]`
     });
-    return true;
+    return { success: true, semesterChanged, semester: nextSemester };
   },
   deleteFitnessRecord(studentId, semester, operatorName = '') {
     operatorName = operatorName || this.getCurrentOperatorName();

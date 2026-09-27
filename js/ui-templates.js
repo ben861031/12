@@ -1119,7 +1119,7 @@
           </div>
         </div>
         <div>
-          <label class="block font-bold text-slate-700 mb-1.5">\u5404\u5b78\u671f\u901a\u904e\u8a3b\u8a18 (1101 ~ 1132)</label>
+          <label id="thresholdSemesterRangeLabel" class="block font-bold text-slate-700 mb-1.5">\u5404\u5b78\u671f\u901a\u904e\u8a3b\u8a18</label>
           <div id="thresholdSemesterCheckboxes" class="grid grid-cols-4 gap-2 border border-slate-200 p-3.5 rounded-xl bg-slate-50 text-sm"></div>
         </div>
         <div>
@@ -1474,9 +1474,16 @@
         </h3>
         <button onclick="AdminPortal.closeRecordEditModal()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold">\u2715</button>
       </div>
-      <div class="mb-4 text-sm font-bold text-slate-700 bg-slate-50 p-3 rounded-lg border border-slate-200 flex items-center gap-4">
-        <div>\u5b78\u865f\uff1a<span id="editRecordStudentId" class="text-slate-900 font-mono"></span></div>
-        <div>\u5b78\u671f\uff1a<span id="editRecordSemester" class="text-blue-700 font-mono bg-blue-100 px-2 py-0.5 rounded"></span></div>
+      <div class="mb-4 text-sm font-bold text-slate-700 bg-slate-50 p-3 rounded-lg border border-slate-200 grid grid-cols-2 gap-3 items-end">
+        <div class="min-w-0">
+          <span class="block text-xs text-slate-500 mb-1">\u5b78\u865f</span>
+          <span id="editRecordStudentId" class="block text-slate-900 font-mono truncate"></span>
+        </div>
+        <label class="min-w-0">
+          <span class="block text-xs text-slate-500 mb-1">\u6aa2\u6e2c\u5b78\u671f</span>
+          <input type="text" id="editRecordSemester" inputmode="numeric" maxlength="5" placeholder="\u4f8b\u5982\uff1a1122"
+            class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-blue-700 font-mono font-bold focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none">
+        </label>
       </div>
       <div class="space-y-4 text-sm">
         <div class="grid grid-cols-2 gap-4">
@@ -1546,7 +1553,7 @@
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">\u6aa2\u6e2c\u5b78\u671f <span class="text-rose-500">*</span></label>
-            <input type="text" id="addRecordSemester" placeholder="\u5982: 1121 \u6216 1122" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl font-bold text-sm focus:border-teal-500 focus:outline-none">
+            <input type="text" id="addRecordSemester" inputmode="numeric" maxlength="5" placeholder="\u5982: 1121 \u6216 1122" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl font-bold text-sm focus:border-teal-500 focus:outline-none">
           </div>
         </div>
         <!-- \u5373\u6642\u5b78\u751f\u9810\u89bd\u8cc7\u8a0a -->
