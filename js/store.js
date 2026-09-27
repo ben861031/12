@@ -94,7 +94,7 @@ window.FitnessStore = {
     requiredPassCount: 2,
     schoolDomain: 'just.edu.tw',
     schoolName: '\u666f\u6587\u79d1\u6280\u5927\u5b78',
-    currentSemester: '1122',
+    currentSemester: '',
     importHistory: {}
   },
   selectedStudentIds: new Set(),
@@ -295,12 +295,16 @@ window.FitnessStore = {
     if (!this.settings.importHistory) this.settings.importHistory = {};
     const now = new Date();
     const formattedDate = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-    if (Array.isArray(semesters)) {
-      semesters.forEach(sem => {
-        this.settings.importHistory[sem] = formattedDate;
-      });
-    } else if (typeof semesters === 'string') {
-      this.settings.importHistory[semesters] = formattedDate;
+    const normalizedSemesters = (Array.isArray(semesters) ? semesters : [semesters])
+      .map(semester => this.normalizeSemester(semester))
+      .filter(Boolean);
+    normalizedSemesters.forEach(semester => {
+      this.settings.importHistory[semester] = formattedDate;
+    });
+    const latestImportedSemester = normalizedSemesters.sort((a, b) => Number(a) - Number(b)).at(-1);
+    const currentSemester = this.normalizeSemester(this.settings.currentSemester);
+    if (latestImportedSemester && (!currentSemester || Number(latestImportedSemester) > Number(currentSemester))) {
+      this.settings.currentSemester = latestImportedSemester;
     }
     this.saveSettings();
   },
@@ -438,7 +442,7 @@ window.FitnessStore = {
       operator: operatorName,
       action: '\u7de8\u8f2f\u5b78\u751f\u6a94\u6848',
       studentId: studentId,
-      details: `\u4fee\u8a02\u5b78\u865f [${studentId}] (${newData.name})\uff1a\u901a\u904e\u6b21\u6578 ${newData.passCount}\uff0c\u72c0\u614b ${newData.status}`
+      details: `\u4fee\u8a02 ${newData.name || '\u672a\u77e5\u5b78\u751f'}\uff08${studentId}\uff09\uff1a\u901a\u904e\u6b21\u6578 ${newData.passCount}\uff0c\u72c0\u614b ${newData.status}`
     });
     return newData;
   },
@@ -594,7 +598,7 @@ window.FitnessStore = {
       operator: link.linkedBy,
       action: '\u627f\u63a5\u820a\u5b78\u865f\u8cc7\u6599',
       studentId: targetId,
-      details: `\u65b0\u5b78\u865f ${targetId} \u627f\u63a5\u820a\u5b78\u865f ${sourceId}\uff1b\u5b78\u671f\uff1a${normalizedSemesters.join('\u3001')}\uff1b\u6838\u51c6\u5099\u8a3b\uff1a${approvalNote}`
+      details: `${students[targetIndex].name || '\u672a\u77e5\u5b78\u751f'}\uff08\u65b0\u5b78\u865f ${targetId}\uff09\u627f\u63a5 ${students[sourceIndex].name || '\u672a\u77e5\u5b78\u751f'}\uff08\u820a\u5b78\u865f ${sourceId}\uff09\u8cc7\u6599\uff1b\u5b78\u671f\uff1a${normalizedSemesters.join('\u3001')}\uff1b\u6838\u51c6\u5099\u8a3b\uff1a${approvalNote}`
     });
     return link;
   },
@@ -614,6 +618,8 @@ window.FitnessStore = {
     };
     const sourceId = String(link.sourceStudentId).trim();
     const sourceIndex = students.findIndex(student => String(student.studentId).trim() === sourceId);
+    const targetName = students[targetIndex].name || '\u672a\u77e5\u5b78\u751f';
+    const sourceName = sourceIndex >= 0 ? (students[sourceIndex].name || link.sourceStudentName || '\u672a\u77e5\u5b78\u751f') : (link.sourceStudentName || '\u672a\u77e5\u5b78\u751f');
     const stillLinkedElsewhere = students.some(student => this.normalizeRecordCarryovers(student)
       .some(item => String(item.sourceStudentId).trim() === sourceId));
     if (sourceIndex >= 0 && !stillLinkedElsewhere) {
@@ -631,7 +637,7 @@ window.FitnessStore = {
       operator: operator.name || currentUser.name || this.getCurrentOperatorName(),
       action: '\u64a4\u92b7\u820a\u5b78\u865f\u627f\u63a5',
       studentId: targetId,
-      details: `\u64a4\u92b7\u65b0\u5b78\u865f ${targetId} \u5c0d\u820a\u5b78\u865f ${sourceId} \u7684\u8cc7\u6599\u627f\u63a5\uff1b\u539f\u627f\u63a5\u5b78\u671f\uff1a${(link.semesters || []).join('\u3001')}`
+      details: `\u64a4\u92b7 ${targetName}\uff08\u65b0\u5b78\u865f ${targetId}\uff09\u5c0d ${sourceName}\uff08\u820a\u5b78\u865f ${sourceId}\uff09\u7684\u8cc7\u6599\u627f\u63a5\uff1b\u539f\u627f\u63a5\u5b78\u671f\uff1a${(link.semesters || []).join('\u3001')}`
     });
     return link;
   },
@@ -666,6 +672,23 @@ window.FitnessStore = {
     if (!/^\d{4}$/.test(compact) || !/[12]$/.test(compact)) return '';
     return compact;
   },
+  getKnownSemesters({ students = null, records = null, includeCurrent = true } = {}) {
+    const knownSemesters = new Set();
+    const addSemester = value => {
+      const normalized = this.normalizeSemester(value);
+      if (normalized) knownSemesters.add(normalized);
+    };
+    (students || this.getStudents()).forEach(student => {
+      Object.keys(student.semesters || {}).forEach(addSemester);
+    });
+    (records || this.getFitnessRecords()).forEach(record => addSemester(record.semester));
+    Object.keys(this.settings.importHistory || {}).forEach(addSemester);
+    if (includeCurrent) addSemester(this.settings.currentSemester);
+    return Array.from(knownSemesters).sort((a, b) => Number(a) - Number(b));
+  },
+  getLatestSemester(options = {}) {
+    return this.getKnownSemesters(options).at(-1) || '';
+  },
   saveFitnessRecord(record) {
     if (!record || !record.studentId) return false;
     const records = this.getFitnessRecords();
@@ -697,6 +720,10 @@ window.FitnessStore = {
     ));
     if (duplicateIndex !== -1) return { success: false, reason: 'duplicate' };
     const semesterChanged = originalSemester !== nextSemester;
+    const previousRecord = {
+      ...records[index],
+      scores: { ...(records[index].scores || {}) }
+    };
     records[index] = {
       ...records[index],
       ...updatedData,
@@ -706,18 +733,40 @@ window.FitnessStore = {
     this.saveFitnessRecords(records);
     this.recalculateStudentPassCount(normalizedStudentId);
     if (semesterChanged) this.updateImportHistory(nextSemester);
+    const student = this.getStudentById(normalizedStudentId);
+    const studentLabel = `${student?.name || '\u672a\u77e5\u5b78\u751f'}\uff08${normalizedStudentId}\uff09`;
+    const changes = [];
+    if (semesterChanged) changes.push(`\u5b78\u671f ${originalSemester} \u2192 ${nextSemester}`);
+    const scoreLabels = {
+      height: '\u8eab\u9ad8',
+      weight: '\u9ad4\u91cd',
+      sitAndReach: '\u5750\u59ff\u9ad4\u524d\u5f4e',
+      standingLongJump: '\u7acb\u5b9a\u8df3\u9060',
+      sitUps: '\u4ef0\u81e5\u8d77\u5750',
+      cardio: '\u5fc3\u80ba\u8010\u529b\u767b\u968e'
+    };
+    Object.entries(scoreLabels).forEach(([key, label]) => {
+      const before = previousRecord.scores?.[key] ?? '-';
+      const after = records[index].scores?.[key] ?? '-';
+      if (String(before) !== String(after)) changes.push(`${label} ${before} \u2192 ${after}`);
+    });
+    const previousStatus = previousRecord.status || (previousRecord.isPassed ? '\u5408\u683c' : '\u4e0d\u5408\u683c');
+    const nextStatus = records[index].status || (records[index].isPassed ? '\u5408\u683c' : '\u4e0d\u5408\u683c');
+    if (String(previousStatus) !== String(nextStatus)) changes.push(`\u7d50\u679c ${previousStatus} \u2192 ${nextStatus}`);
+    const changeSummary = changes.length > 0 ? changes.join('\uff1b') : '\u91cd\u65b0\u5132\u5b58\uff08\u5167\u5bb9\u672a\u8b8a\u66f4\uff09';
     this.addAuditLog({
       operator: operatorName,
       action: '\u7de8\u8f2f\u6aa2\u6e2c\u7d00\u9304',
       studentId: normalizedStudentId,
-      details: semesterChanged
-        ? `\u66f4\u6b63\u6aa2\u6e2c\u5b78\u671f\uff1a${originalSemester} \u2192 ${nextSemester}\uff1b\u72c0\u614b\u8a2d\u70ba [${updatedData.status || records[index].status}]`
-        : `\u4fee\u6539 ${nextSemester} \u5b78\u671f\u6210\u7e3e\uff0c\u72c0\u614b\u8a2d\u70ba [${updatedData.status || records[index].status}]`
+      details: `\u4fee\u6539 ${studentLabel}\u7684\u6aa2\u6e2c\u7d00\u9304\uff1a${changeSummary}`
     });
     return { success: true, semesterChanged, semester: nextSemester };
   },
   deleteFitnessRecord(studentId, semester, operatorName = '') {
     operatorName = operatorName || this.getCurrentOperatorName();
+    const normalizedStudentId = String(studentId || '').trim();
+    const student = this.getStudentById(normalizedStudentId);
+    const studentLabel = `${student?.name || '\u672a\u77e5\u5b78\u751f'}\uff08${normalizedStudentId}\uff09`;
     let records = this.getFitnessRecords();
     const initialLength = records.length;
     records = records.filter(r => !(String(r.studentId) === String(studentId) && String(r.semester) === String(semester)));
@@ -727,8 +776,8 @@ window.FitnessStore = {
     this.addAuditLog({
       operator: operatorName,
       action: '\u522a\u9664\u6aa2\u6e2c\u7d00\u9304',
-      studentId: studentId,
-      details: `\u522a\u9664 ${semester} \u5b78\u671f\u4e4b\u9ad4\u9069\u80fd\u6210\u7e3e\u7d00\u9304`
+      studentId: normalizedStudentId,
+      details: `\u522a\u9664 ${studentLabel}\u7684 ${semester} \u5b78\u671f\u9ad4\u9069\u80fd\u6210\u7e3e\u7d00\u9304`
     });
     return true;
   },

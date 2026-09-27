@@ -459,15 +459,21 @@ window.AdminPortal = {
   },
   populateBulkDeleteSemesterSelect() {
     const select = document.getElementById('bulkDeleteSemesterSelect');
-    if (!select || select.options.length > 1) return;
-    const records = window.FitnessStore.getFitnessRecords();
-    const semesters = [...new Set(records.map(r => r.semester))].sort((a, b) => b.localeCompare(a));
+    if (!select) return;
+    const selectedSemester = select.value;
+    const semesters = window.FitnessStore.getKnownSemesters({
+      students: [],
+      records: window.FitnessStore.getFitnessRecords(),
+      includeCurrent: false
+    }).reverse();
+    select.innerHTML = '<option value="">\u8acb\u9078\u64c7\u5b78\u671f</option>';
     semesters.forEach(sem => {
       const option = document.createElement('option');
       option.value = sem;
       option.textContent = `${sem.slice(0, 3)}-${sem.slice(3)} \u5b78\u671f`;
       select.appendChild(option);
     });
+    if (semesters.includes(selectedSemester)) select.value = selectedSemester;
   },
   bulkDeleteSemesterRecords() {
     const select = document.getElementById('bulkDeleteSemesterSelect');
@@ -1162,19 +1168,14 @@ window.AdminPortal = {
       if (!normalized) return;
       studentRecordMap[normalized] = (record.status === '\u5408\u683c' || record.status === '\u514d\u6e2c' || record.isPassed === true) ? 1 : 0;
     });
-    const knownSemesters = new Set([
-      ...Object.keys(normalizedSemMap),
-      ...Object.keys(studentRecordMap),
-      ...Object.keys(window.FitnessStore.settings.importHistory || {})
-        .map(semester => window.FitnessStore.normalizeSemester(semester))
-        .filter(Boolean),
-      ...window.FitnessStore.getFitnessRecords()
-        .map(record => window.FitnessStore.normalizeSemester(record.semester))
-        .filter(Boolean)
-    ]);
-    const currentSemester = window.FitnessStore.normalizeSemester(window.FitnessStore.settings.currentSemester);
-    if (currentSemester) knownSemesters.add(currentSemester);
-    const semesters = Array.from(knownSemesters).sort((a, b) => Number(a) - Number(b));
+    const semesters = window.FitnessStore.getKnownSemesters();
+    Object.keys(normalizedSemMap).forEach(semester => {
+      if (!semesters.includes(semester)) semesters.push(semester);
+    });
+    Object.keys(studentRecordMap).forEach(semester => {
+      if (!semesters.includes(semester)) semesters.push(semester);
+    });
+    semesters.sort((a, b) => Number(a) - Number(b));
     const rangeLabel = document.getElementById('thresholdSemesterRangeLabel');
     if (rangeLabel) {
       rangeLabel.textContent = semesters.length > 1
@@ -1665,17 +1666,23 @@ window.AdminPortal = {
     let records = window.FitnessStore.getFitnessRecords();
     const students = window.FitnessStore.getStudents();
     const studentMap = new Map(students.map(student => [String(student.studentId), student]));
-    if (semesterFilter && semesterFilter.options.length <= 2) {
-      const semesters = [...new Set(records.map(r => r.semester))].sort((a, b) => b.localeCompare(a));
+    if (semesterFilter) {
+      const selectedSemester = semesterFilter.value;
+      const semesters = window.FitnessStore.getKnownSemesters({
+        students: [],
+        records,
+        includeCurrent: false
+      }).reverse();
+      semesterFilter.innerHTML = '<option value="">\u9078\u64c7\u5b78\u671f</option><option value="all">\u5168\u90e8\u5b78\u671f</option>';
       semesters.forEach(sem => {
         const option = document.createElement('option');
         option.value = sem;
         option.textContent = `${sem.slice(0, 3)}-${sem.slice(3)} \u5b78\u671f`;
         semesterFilter.appendChild(option);
       });
-      if (semesters.length > 0) {
-        semesterFilter.value = semesters[0];
-      }
+      semesterFilter.value = semesters.includes(selectedSemester) || selectedSemester === 'all'
+        ? selectedSemester
+        : (semesters[0] || '');
     }
     const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
     const sem = semesterFilter ? semesterFilter.value : '';
@@ -1817,7 +1824,7 @@ window.AdminPortal = {
     const semester = window.FitnessStore.normalizeSemester(semesterInput?.value);
     if (!studentId || !originalSemester) return;
     if (!semester) {
-      this.showToast('\u5b78\u671f\u683c\u5f0f\u4e0d\u6b63\u78ba\uff0c\u8acb\u8f38\u5165\u6c11\u570b\u5b78\u5e74\u8207\u5b78\u671f\uff0c\u4f8b\u5982 1122 \u6216 112-2\u3002', 'warning');
+      this.showToast('\u5b78\u671f\u683c\u5f0f\u4e0d\u6b63\u78ba\uff0c\u8acb\u8f38\u5165\u6c11\u570b\u5b78\u5e74\u8207\u5b78\u671f\uff0c\u4f8b\u5982 1151 \u6216 115-1\u3002', 'warning');
       if (semesterInput) semesterInput.focus();
       return;
     }
@@ -1851,7 +1858,9 @@ window.AdminPortal = {
   openAddRecordModal() {
     const currentSem = document.getElementById('recordsSemesterFilter')?.value;
     document.getElementById('addRecordStudentId').value = '';
-    document.getElementById('addRecordSemester').value = (currentSem && currentSem !== 'all') ? currentSem : '1122';
+    document.getElementById('addRecordSemester').value = (currentSem && currentSem !== 'all')
+      ? currentSem
+      : window.FitnessStore.getLatestSemester();
     if (document.getElementById('addRecordHeight')) document.getElementById('addRecordHeight').value = '';
     if (document.getElementById('addRecordWeight')) document.getElementById('addRecordWeight').value = '';
     document.getElementById('addRecordSitAndReach').value = '';
@@ -1899,7 +1908,7 @@ window.AdminPortal = {
       return;
     }
     if (!semester) {
-      this.showToast('\u5b78\u671f\u683c\u5f0f\u4e0d\u6b63\u78ba\uff0c\u8acb\u8f38\u5165\u6c11\u570b\u5b78\u5e74\u8207\u5b78\u671f\uff0c\u4f8b\u5982 1122 \u6216 112-2\u3002', 'warning');
+      this.showToast('\u5b78\u671f\u683c\u5f0f\u4e0d\u6b63\u78ba\uff0c\u8acb\u8f38\u5165\u6c11\u570b\u5b78\u5e74\u8207\u5b78\u671f\uff0c\u4f8b\u5982 1151 \u6216 115-1\u3002', 'warning');
       semesterInput.focus();
       return;
     }
@@ -2413,20 +2422,18 @@ window.AdminPortal = {
       this.showToast('\u6240\u9078\u7be9\u9078\u689d\u4ef6\u4e0b\u67e5\u7121\u4efb\u4f55\u5b78\u751f\u8cc7\u6599\uff01', 'warning');
       return;
     }
+    const semesterColumns = window.FitnessStore.getKnownSemesters({ students });
     const formatStudentRow = (s) => {
       const sems = s.semesters || {};
-      return {
+      const row = {
         "\u73ed\u7d1a": s.className,
         "\u5b78\u865f": s.studentId,
-        "\u59d3\u540d": s.name,
-        "1101": sems["1101"] !== undefined ? sems["1101"] : 0,
-        "1102": sems["1102"] !== undefined ? sems["1102"] : 0,
-        "1111": sems["1111"] !== undefined ? sems["1111"] : 0,
-        "1112": sems["1112"] !== undefined ? sems["1112"] : 0,
-        "1121": sems["1121"] !== undefined ? sems["1121"] : 0,
-        "1122": sems["1122"] !== undefined ? sems["1122"] : 0,
-        "1131": sems["1131"] !== undefined ? sems["1131"] : 0,
-        "1132": sems["1132"] !== undefined ? sems["1132"] : 0,
+        "\u59d3\u540d": s.name
+      };
+      semesterColumns.forEach(semester => {
+        row[semester] = sems[semester] !== undefined ? Number(sems[semester]) : 0;
+      });
+      return Object.assign(row, {
         "\u901a\u904e\u6b21\u6578(\u9664\u5404\u5b78\u671f\u52a0\u7e3d\uff0c\u4e26\u52a0\u4e0a0\u8ab2...": s.passCount,
         "\u901a\u904e\u8207\u5426": s.status,
         "\u9700\u88dc\u6b21\u6578": s.status === '\u901a\u904e' ? 0 : Math.max(0, (window.FitnessStore.settings.requiredPassCount || 2) - (s.passCount || 0)),
@@ -2437,12 +2444,12 @@ window.AdminPortal = {
         "\u6b21\u6578\u5176\u9918(\u5982:\u6821\u5167\u81ea\u8f49\uff0c\u65bc\u4ed6\u5b78\u671f\u6709\u6aa2\u6e2c\u7d00\u9304...": s.otherNotes || '',
         "\u7570\u52d5\u539f\u56e0": s.reason || '',
         "\u6700\u5f8c\u7570\u52d5\u65e5\u671f": s.updatedAt || new Date().toLocaleDateString('zh-TW')
-      };
+      });
     };
     const optimizeWorksheet = (ws) => {
       ws['!cols'] = [
         { wch: 16 }, { wch: 16 }, { wch: 14 },
-        { wch: 8 }, { wch: 8 }, { wch: 8 }, { wch: 8 }, { wch: 8 }, { wch: 8 }, { wch: 8 }, { wch: 8 },
+        ...semesterColumns.map(() => ({ wch: 8 })),
         { wch: 32 }, { wch: 12 }, { wch: 10 }, { wch: 10 }, { wch: 30 },
         { wch: 22 }, { wch: 30 }, { wch: 40 }, { wch: 25 }, { wch: 16 }
       ];
@@ -2453,7 +2460,7 @@ window.AdminPortal = {
     };
     const exportHeaders = [
       "\u73ed\u7d1a", "\u5b78\u865f", "\u59d3\u540d",
-      "1101", "1102", "1111", "1112", "1121", "1122", "1131", "1132",
+      ...semesterColumns,
       "\u901a\u904e\u6b21\u6578(\u9664\u5404\u5b78\u671f\u52a0\u7e3d\uff0c\u4e26\u52a0\u4e0a0\u8ab2...", "\u901a\u904e\u8207\u5426", "\u9700\u88dc\u6b21\u6578",
       "\u662f\u5426\u8f49\u5b78", "\u82e5\u70ba\u8f49\u5b78\u986f\u793a1\uff0c\u4e26\u65bc...", "\u9ad4\u4fdd\u751f\u6216\u8eab\u969c\u7121\u6cd5\u6aa2\u6e2c", "\u82e5\u70ba\u9ad4\u4fdd\u6216\u8eab\u969c\u986f\u793a2\uff0c\u4e26\u65bc...",
       "\u6b21\u6578\u5176\u9918(\u5982:\u6821\u5167\u81ea\u8f49\uff0c\u65bc\u4ed6\u5b78\u671f\u6709\u6aa2\u6e2c\u7d00\u9304...", "\u7570\u52d5\u539f\u56e0", "\u6700\u5f8c\u7570\u52d5\u65e5\u671f"

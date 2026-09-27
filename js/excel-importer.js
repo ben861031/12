@@ -228,10 +228,7 @@ window.FitnessImporter = {
           identityStatus,
           isRosterImported: true,
           department: '',
-          semesters: {
-            "1101": 0, "1102": 0, "1111": 0, "1112": 0,
-            "1121": 0, "1122": 0, "1131": 0, "1132": 0
-          },
+          semesters: {},
           status: '\u4e0d\u901a\u904e',
           passCount: 0,
           deficitCount: 2,
@@ -270,6 +267,14 @@ window.FitnessImporter = {
     return this.applyRosterImport(scanResult, file?.name || '');
   },
   async scanTestExcel(file, importSemester = '') {
+    const rawImportSemester = String(importSemester || '').trim();
+    const normalizedImportSemester = rawImportSemester
+      ? window.FitnessStore.normalizeSemester(rawImportSemester)
+      : '';
+    if (rawImportSemester && !normalizedImportSemester) {
+      return Promise.reject('\u6b78\u6a94\u5b78\u671f\u683c\u5f0f\u4e0d\u6b63\u78ba\uff0c\u8acb\u8f38\u5165\u56db\u78bc\u5b78\u671f\uff0c\u4f8b\u5982 1151 \u6216 115-1\u3002');
+    }
+    importSemester = normalizedImportSemester;
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = (e) => {
@@ -286,7 +291,8 @@ window.FitnessImporter = {
           let headerIndex = 0;
           for (let i = 0; i < Math.min(5, rawRows.length); i++) {
             const rowStr = rawRows[i].join('').replace(/\s+/g, '');
-            if (rowStr.includes('\u5b78\u865f') || rowStr.includes('\u73ed\u7d1a') || rowStr.includes('1101')) {
+            const hasSemesterHeader = rawRows[i].some(cell => /^\d{3}[12]$/.test(String(cell || '').trim().replace(/[\s\-_/]/g, '')));
+            if (rowStr.includes('\u5b78\u865f') || rowStr.includes('\u73ed\u7d1a') || hasSemesterHeader) {
               headerIndex = i;
               break;
             }
@@ -317,7 +323,7 @@ window.FitnessImporter = {
             }
           });
           if (semesterIndices.length === 0 && !importSemester) {
-            return reject('\u60a8\u4e0a\u50b3\u7684\u662f\u300c\u55ae\u4e00\u5b78\u671f\u6210\u7e3e\u6a94 (17\u6b04)\u300d\uff0c\u8acb\u52d9\u5fc5\u5728\u756b\u9762\u4e0a\u65b9\u586b\u5beb\u300c\u6b78\u6a94\u5b78\u671f\u300d(\u4f8b\u5982: 1122) \u518d\u9032\u884c\u4e0a\u50b3\uff01');
+            return reject('\u60a8\u4e0a\u50b3\u7684\u662f\u300c\u55ae\u4e00\u5b78\u671f\u6210\u7e3e\u6a94 (17\u6b04)\u300d\uff0c\u8acb\u52d9\u5fc5\u5728\u756b\u9762\u4e0a\u65b9\u586b\u5beb\u300c\u6b78\u6a94\u5b78\u671f\u300d(\u4f8b\u5982: 1151) \u518d\u9032\u884c\u4e0a\u50b3\uff01');
           }
           let passCountIdx = headers.findIndex(h => h.includes('\u901a\u904e\u6b21\u6578') || h.includes('\u7d2f\u8a08\u6b21\u6578'));
           let statusIdx = headers.findIndex(h => h.includes('\u901a\u904e\u8207\u5426') || h.includes('\u7562\u696d\u8cc7\u683c'));
@@ -572,8 +578,12 @@ window.FitnessImporter = {
       reader.readAsBinaryString(file);
     });
   },
-  applyTestImport(scanResult, targetSemester = '1122', resolution = 'keep_db', logicResolution = 'keep_excel') {
+  applyTestImport(scanResult, targetSemester = '', resolution = 'keep_db', logicResolution = 'keep_excel') {
     const { parsedItems, scoreConflicts = [] } = scanResult;
+    targetSemester = targetSemester ? window.FitnessStore.normalizeSemester(targetSemester) : '';
+    if (scanResult.isNew17ColumnFormat && !targetSemester) {
+      throw new Error('\u55ae\u4e00\u5b78\u671f\u6210\u7e3e\u6a94\u7f3a\u5c11\u6709\u6548\u7684\u6b78\u6a94\u5b78\u671f\u3002');
+    }
     const conflictSet = new Set();
     scoreConflicts.forEach(c => conflictSet.add(`${c.studentId}_${c.semester}`));
     const existingStudents = window.FitnessStore.getStudents();
@@ -590,10 +600,7 @@ window.FitnessImporter = {
           name: item.excelName,
           className: item.excelClass,
           department: '',
-          semesters: {
-            "1101": 0, "1102": 0, "1111": 0, "1112": 0,
-            "1121": 0, "1122": 0, "1131": 0, "1132": 0
-          },
+          semesters: {},
           status: '\u4e0d\u901a\u904e',
           passCount: 0,
           deficitCount: 2,

@@ -1160,7 +1160,7 @@
       <div class="space-y-3 mb-3">
         <div>
           <label class="block text-sm font-bold text-slate-700 mb-1">\u6b78\u6a94\u5b78\u671f (\u5982\u70ba\u55ae\u5b78\u671f\u6210\u7e3e\u8acb\u586b\u5beb)</label>
-          <input type="text" id="importSemesterInput" value="" placeholder="\u4f8b: 1122 (\u8acb\u52d9\u5fc5\u586b\u5beb)" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm font-mono font-bold text-slate-900">
+          <input type="text" id="importSemesterInput" value="" placeholder="\u4f8b: 1151 (\u8acb\u52d9\u5fc5\u586b\u5beb)" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm font-mono font-bold text-slate-900">
         </div>
         <div class="border-2 border-dashed border-indigo-200 p-6 text-center rounded-xl bg-indigo-50/20">
           <input type="file" id="testDataFileInput" accept=".xlsx,.xls" class="block mx-auto text-sm text-slate-700 font-medium">
@@ -1481,7 +1481,7 @@
         </div>
         <label class="min-w-0">
           <span class="block text-xs text-slate-500 mb-1">\u6aa2\u6e2c\u5b78\u671f</span>
-          <input type="text" id="editRecordSemester" inputmode="numeric" maxlength="5" placeholder="\u4f8b\u5982\uff1a1122"
+          <input type="text" id="editRecordSemester" inputmode="numeric" maxlength="5" placeholder="\u4f8b\u5982\uff1a1151"
             class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-blue-700 font-mono font-bold focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none">
         </label>
       </div>
@@ -1553,7 +1553,7 @@
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">\u6aa2\u6e2c\u5b78\u671f <span class="text-rose-500">*</span></label>
-            <input type="text" id="addRecordSemester" inputmode="numeric" maxlength="5" placeholder="\u5982: 1121 \u6216 1122" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl font-bold text-sm focus:border-teal-500 focus:outline-none">
+            <input type="text" id="addRecordSemester" inputmode="numeric" maxlength="5" placeholder="\u5982: 1151 \u6216 1152" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl font-bold text-sm focus:border-teal-500 focus:outline-none">
           </div>
         </div>
         <!-- \u5373\u6642\u5b78\u751f\u9810\u89bd\u8cc7\u8a0a -->

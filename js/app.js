@@ -1,7 +1,7 @@
 window.App = {
   currentTab: 'student', // 'student' | 'admin'
   pendingScanResult: null,
-  pendingSemester: '1122',
+  pendingSemester: '',
   pendingImportSimulation: null,
   init() {
     this.bindGlobalEvents();
