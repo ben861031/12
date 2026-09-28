@@ -1,4 +1,4 @@
-import { getApp, getApps, initializeApp } from './vendor/firebase/firebase-app.js';
+import { getApps, initializeApp } from './vendor/firebase/firebase-app.js';
 import {
   EmailAuthProvider,
   browserSessionPersistence,
@@ -15,6 +15,7 @@ window.FitnessFirebase = {
   app: null,
   auth: null,
   isFirebaseActive: false,
+  firebaseAppName: 'fitness-platform-admin',
   configKey: 'FITNESS_FIREBASE_CONFIG_V2',
   databaseId: 'fitness',
   loginAliasDomain: 'fitness-admin.local',
@@ -58,7 +59,8 @@ window.FitnessFirebase = {
       return false;
     }
     try {
-      this.app = getApps().length ? getApp() : initializeApp(config);
+      const existingApp = getApps().find((candidate) => candidate.name === this.firebaseAppName);
+      this.app = existingApp || initializeApp(config, this.firebaseAppName);
       this.auth = getAuth(this.app);
       setPersistence(this.auth, browserSessionPersistence).catch((err) => {
         console.warn('\u7121\u6cd5\u8a2d\u5b9a Firebase \u5de5\u4f5c\u968e\u6bb5\u4fdd\u5b58\u65b9\u5f0f\u3002', err);
