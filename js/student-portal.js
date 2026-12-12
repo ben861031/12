@@ -267,7 +267,13 @@ window.StudentPortal = {
           ${rows.length ? '' : '\u76ee\u524d\u5c1a\u7121\u6aa2\u6e2c\u7d00\u9304'}
         </section>
         <section class="fit-panel">
-          <div class="fit-head"><h3>\u6210\u7e3e\u8da8\u52e2</h3><select aria-label="\u6aa2\u6e2c\u9805\u76ee">${metrics.map(([key,name]) => `<option value="${key}">${name}</option>`).join('')}</select></div>
+          <div class="fit-head">
+            <h3>\u6210\u7e3e\u8da8\u52e2</h3>
+            <div class="fixed-select">
+              <label for="trendMetric">\u6aa2\u6e2c\u9805\u76ee</label>
+              <select id="trendMetric">${metrics.map(([key,name]) => `<option value="${key}">${name}</option>`).join('')}</select>
+            </div>
+          </div>
           <div class="fit-chart" aria-live="polite"></div>
         </section>
         <details class="fit-panel"><summary>\u6b77\u5b78\u671f\u6aa2\u6e2c\u6210\u7e3e\u660e\u7d30</summary>

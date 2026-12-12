@@ -844,10 +844,13 @@
               </div>
               <p class="text-xs text-slate-600 leading-relaxed mb-4">\u5982\u67d0\u5b78\u671f\u532f\u5165\u932f\u8aa4\uff0c\u53ef\u9078\u64c7\u8a72\u5b78\u671f\u6279\u6b21\u522a\u9664\uff0c\u522a\u9664\u5f8c\u7cfb\u7d71\u6703\u81ea\u52d5\u70ba\u6240\u6709\u5b78\u751f\u91cd\u65b0\u8a08\u7b97\u901a\u904e\u6b21\u6578\u3002</p>
             </div>
-            <div class="flex items-center gap-2.5">
-              <select id="bulkDeleteSemesterSelect" onclick="AdminPortal.populateBulkDeleteSemesterSelect()" class="flex-1 px-3.5 py-2.5 border border-slate-200 rounded-xl font-bold text-slate-800 bg-slate-50 text-xs focus:bg-white focus:outline-none shadow-2xs">
-                <option value="">-- \u9ede\u64ca\u9078\u64c7\u5b78\u671f --</option>
-              </select>
+            <div class="maintenance-semester flex items-center gap-2.5">
+              <div class="fixed-select flex-1">
+                <label for="bulkDeleteSemesterSelect">\u5b78\u671f</label>
+                <select id="bulkDeleteSemesterSelect">
+                  <option value="">\u8acb\u9078\u64c7</option>
+                </select>
+              </div>
               <button onclick="AdminPortal.bulkDeleteSemesterRecords()" class="bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs shadow-2xs transition-all shrink-0 cursor-pointer active:scale-[0.98]">
                 \u522a\u9664\u8a72\u5b78\u671f\u8cc7\u6599
               </button>
@@ -1386,57 +1389,47 @@
       </div>
     </div>
   </div>
-  <!-- 5. \ud83d\udcca \u9ad8\u7d1a\u532f\u51fa\u5c0d\u8a71\u76d2 Modal -->
-  <div id="exportModal" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4 hidden">
-    <div class="corp-card max-w-lg w-full p-6 bg-white rounded-2xl shadow-2xl border border-slate-200">
-      <div class="flex justify-between items-center pb-3 border-b border-slate-200 mb-4">
-        <h3 class="font-bold text-slate-900 text-lg flex items-center gap-2">
-          <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-          \u5ba2\u88fd\u5316 Excel \u532f\u51fa\u7684\u9078\u64c7
-        </h3>
-        <button onclick="AdminPortal.closeExportModal()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold">\u2715</button>
+  <!-- \u9580\u6abb\u67e5\u8a62\uff1a\u532f\u51fa\u7e3d\u8868 -->
+  <div id="exportModal" role="dialog" aria-modal="true" aria-labelledby="exportTitle" class="admin-editor fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="corp-card max-w-md w-full bg-white border border-slate-200">
+      <div class="editor-head flex justify-between items-center border-b">
+        <h3 id="exportTitle">\u532f\u51fa\u9580\u6abb\u7e3d\u8868</h3>
+        <button type="button" aria-label="\u95dc\u9589" onclick="AdminPortal.closeExportModal()">\u00d7</button>
       </div>
-      <div class="space-y-4 text-sm">
-        <!-- 1. \u5e74\u7d1a\u8207\u73ed\u7d1a\u7be9\u9078 -->
-        <div>
-          <label class="block font-bold text-slate-800 mb-1.5">1. \u9078\u64c7\u532f\u51fa\u5b78\u751f\u7bc4\u570d</label>
-          <select id="exportGradeScope" onchange="AdminPortal.onExportScopeChange(this.value)" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl font-bold text-slate-900 bg-slate-50 text-sm">
+      <div class="export-options">
+        <div class="fixed-select">
+          <label for="exportGradeScope">\u532f\u51fa\u7bc4\u570d</label>
+          <select id="exportGradeScope" onchange="AdminPortal.onExportScopeChange(this.value)">
             <option value="current" selected>\u76ee\u524d\u7be9\u9078\u7d50\u679c\uff08\u5168\u90e8\u9801\u9762\uff09</option>
             <option value="all">\u5168\u6821\u5728\u5b78\u5b78\u751f</option>
-            <option value="grade4">\u4e00\u6b21\u532f\u51fa\u6240\u6709\u300c\u56db\u5e74\u7d1a\u300d\u5b78\u751f (\u56db\u958b\u982d\u73ed\u7d1a)</option>
-            <option value="grade3">\u4e00\u6b21\u532f\u51fa\u6240\u6709\u300c\u4e09\u5e74\u7d1a\u300d\u5b78\u751f (\u4e09\u958b\u982d\u73ed\u7d1a)</option>
-            <option value="specific_class">\u7279\u5b9a\u73ed\u7d1a...</option>
+            <option value="grade4">\u56db\u5e74\u7d1a\u5728\u5b78\u5b78\u751f</option>
+            <option value="grade3">\u4e09\u5e74\u7d1a\u5728\u5b78\u5b78\u751f</option>
+            <option value="specific_class">\u6307\u5b9a\u73ed\u7d1a\u7684\u5728\u5b78\u5b78\u751f</option>
           </select>
         </div>
-        <div id="exportSpecificClassContainer" class="hidden">
-          <label class="block font-bold text-slate-700 mb-1.5">\u6307\u5b9a\u73ed\u7d1a</label>
-          <select id="exportSpecificClassSelect" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl font-medium text-slate-900 text-sm"></select>
+        <div id="exportSpecificClassContainer" class="fixed-select hidden">
+          <label for="exportSpecificClassSelect">\u6307\u5b9a\u73ed\u7d1a</label>
+          <select id="exportSpecificClassSelect"></select>
         </div>
-        <!-- 2. \u9580\u6abb\u72c0\u614b\u904e\u6ffe -->
-        <div>
-          <label class="block font-bold text-slate-800 mb-1.5">2. \u9580\u6abb\u901a\u904e\u72c0\u6cc1\u904e\u6ffe</label>
-          <select id="exportStatusFilter" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl font-bold text-slate-900 bg-slate-50 text-sm">
-            <option value="all" selected>\u6240\u6709\u72c0\u614b (\u5305\u542b\u5408\u683c\u8207\u4e0d\u901a\u904e)</option>
-            <option value="failed_only" class="text-rose-600">\u50c5\u532f\u51fa\u300c\u4e0d\u901a\u904e (\u672a\u5408\u683c)\u300d\u540d\u55ae</option>
-            <option value="passed_only" class="text-emerald-600">\u50c5\u532f\u51fa\u300c\u901a\u904e (\u5408\u683c)\u300d\u540d\u55ae</option>
+        <div class="fixed-select">
+          <label for="exportStatusFilter">\u9580\u6abb\u72c0\u614b</label>
+          <select id="exportStatusFilter">
+            <option value="all" selected>\u5168\u90e8</option>
+            <option value="passed_only">\u901a\u904e</option>
+            <option value="failed_only">\u4e0d\u901a\u904e</option>
           </select>
         </div>
-        <!-- 3. Excel \u5de5\u4f5c\u8868\u5206\u9801\u7d50\u69cb -->
-        <div>
-          <label class="block font-bold text-slate-800 mb-1.5">3. Excel \u5de5\u4f5c\u8868 (Sheet) \u7d50\u69cb</label>
-          <select id="exportSheetStructure" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl font-bold text-slate-900 bg-slate-50 text-sm">
-            <option value="single_sheet" selected>\u55ae\u4e00\u5de5\u4f5c\u8868 (\u5168\u90e8\u8cc7\u6599\u6574\u4f75\u5728\u4e00\u9801)</option>
-            <option value="multi_sheet_by_class">\u6309\u73ed\u7d1a\u81ea\u52d5\u5206\u9801 (\u6bcf\u500b\u73ed\u7d1a\u7368\u7acb 1 \u500b Sheet \u9801\u7c64)</option>
+        <div class="fixed-select">
+          <label for="exportSheetStructure">\u5de5\u4f5c\u8868\u683c\u5f0f</label>
+          <select id="exportSheetStructure">
+            <option value="single_sheet" selected>\u5408\u4f75\u70ba\u4e00\u5f35\u5de5\u4f5c\u8868</option>
+            <option value="multi_sheet_by_class">\u6bcf\u73ed\u4e00\u5f35\u5de5\u4f5c\u8868</option>
           </select>
         </div>
-        <div class="pt-4 border-t border-slate-200 flex gap-3">
-          <button onclick="AdminPortal.closeExportModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-sm flex-1 border border-slate-200">
-            \u53d6\u6d88
-          </button>
-          <button onclick="AdminPortal.executeSmartExport()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 rounded-xl text-sm shadow-xs flex-1 flex items-center justify-center gap-1">
-            \u7522\u751f\u4e26\u4e0b\u8f09 Excel
-          </button>
-        </div>
+      </div>
+      <div class="editor-actions flex">
+        <button type="button" class="flex-1" onclick="AdminPortal.closeExportModal()">\u53d6\u6d88</button>
+        <button type="button" class="flex-1" onclick="AdminPortal.executeSmartExport()">\u4e0b\u8f09 Excel</button>
       </div>
     </div>
   </div>

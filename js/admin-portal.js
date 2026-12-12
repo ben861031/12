@@ -482,6 +482,7 @@ window.AdminPortal = {
     if (this.activeView === 'announcements') this.renderAnnouncementsManagement();
     if (this.activeView === 'settings' && this.currentAdminUser?.role !== 'staff') {
       window.AdminUI?.refreshParameters();
+      this.populateBulkDeleteSemesterSelect();
       this.renderAdminAccountsManagement();
     }
   },
@@ -506,11 +507,11 @@ window.AdminPortal = {
       records: window.FitnessStore.getFitnessRecords(),
       includeCurrent: false
     }).reverse();
-    select.innerHTML = '<option value="">\u8acb\u9078\u64c7\u5b78\u671f</option>';
+    select.innerHTML = '<option value="">\u8acb\u9078\u64c7</option>';
     semesters.forEach(sem => {
       const option = document.createElement('option');
       option.value = sem;
-      option.textContent = `${sem.slice(0, 3)}-${sem.slice(3)} \u5b78\u671f`;
+      option.textContent = `${sem.slice(0, 3)}-${sem.slice(3)}`;
       select.appendChild(option);
     });
     if (semesters.includes(selectedSemester)) select.value = selectedSemester;
@@ -2416,7 +2417,7 @@ window.AdminPortal = {
     const classes = Array.from(new Set(students.map(s => s.className).filter(Boolean))).sort();
     const specSelect = document.getElementById('exportSpecificClassSelect');
     if (specSelect) {
-      specSelect.innerHTML = classes.map(c => `<option value="${c}">${c}</option>`).join('');
+      specSelect.replaceChildren(...classes.map(c => new Option(c, c)));
     }
     const scope = document.getElementById('exportGradeScope');
     scope.value = this.activeView === 'threshold' ? 'current' : 'all';
@@ -2539,7 +2540,7 @@ window.AdminPortal = {
     }
     XLSX.writeFile(wb, fileNameStr);
     this.closeExportModal();
-    this.showToast(`\ud83c\udf89 \u6210\u529f\u532f\u51fa ${filtered.length} \u7b46\u8cc7\u6599\u81f3 ${fileNameStr}`, 'success');
+    this.showToast(`\u5df2\u532f\u51fa ${filtered.length} \u7b46\u8cc7\u6599\u81f3 ${fileNameStr}`, 'success');
   },
   showToast(msg, type = 'info') {
     if (window.App && window.App.showToast) window.App.showToast(msg, type);
