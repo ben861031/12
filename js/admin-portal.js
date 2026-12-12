@@ -1517,67 +1517,39 @@ window.AdminPortal = {
     const deficit = student.status === '\u901a\u904e' ? 0 : Math.max(0, reqPass - (student.passCount || 0));
     const deficitEl = document.getElementById('indivProfileDeficit');
     deficitEl.textContent = deficit;
-    deficitEl.className = deficit > 0 ? 'text-[36px] font-black text-rose-500 font-mono leading-none' : 'text-[36px] font-black text-emerald-600 font-mono leading-none';
-    const specialEl = document.getElementById('indivProfileSpecial');
-    const specialTags = [];
-    if (student.isExemptAthleteOrDisabled) specialTags.push('\u514d\u6e2c(\u9ad4\u4fdd/\u8eab\u969c)');
-    if (student.transferCredit > 0) specialTags.push('\u8f49\u5b78\u62b5\u514d');
-    if (student.manualStatusOverride) specialTags.push('\u624b\u52d5\u5f37\u5236\u8986\u5beb');
-    if (specialTags.length === 1 && specialTags[0] === '\u514d\u6e2c(\u9ad4\u4fdd/\u8eab\u969c)') {
-      specialEl.className = 'mt-4 flex flex-col items-center leading-none';
-      specialEl.innerHTML = '<span class="text-[30px] font-black text-amber-700">\u514d\u6e2c</span><span class="text-[13px] font-semibold text-amber-700 mt-2">\u9ad4\u4fdd\uff0f\u8eab\u969c</span>';
-    } else if (specialTags.length > 0) {
-      specialEl.className = 'text-[15px] font-bold text-amber-700 mt-4 leading-relaxed';
-      specialEl.textContent = specialTags.join('\u3001');
-    } else {
-      specialEl.className = 'text-[30px] font-black text-slate-400 mt-4 leading-none';
-      specialEl.textContent = '\u7121';
-    }
-    const statusEl = document.getElementById('indivProfileStatus');
-    const statusPanelEl = document.getElementById('indivProfileStatusPanel');
-    const statusIconEl = document.getElementById('indivProfileStatusIcon');
-    if (student.status === '\u901a\u904e') {
-      statusEl.className = 'text-[28px] font-black text-emerald-700 tracking-tight leading-none';
-      statusEl.textContent = '\u901a\u904e';
-      statusPanelEl.className = 'min-h-[132px] rounded-2xl bg-emerald-50/60 border border-emerald-200 px-3 py-4 flex flex-col items-center justify-center text-center';
-      statusIconEl.className = 'w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0';
-      statusIconEl.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>';
-    } else {
-      statusEl.className = 'text-[28px] font-black text-rose-700 tracking-tight leading-none';
-      statusEl.textContent = '\u672a\u5408\u683c';
-      statusPanelEl.className = 'min-h-[132px] rounded-2xl bg-rose-50/60 border border-rose-200 px-3 py-4 flex flex-col items-center justify-center text-center';
-      statusIconEl.className = 'w-6 h-6 rounded-full bg-rose-500 text-white flex items-center justify-center shrink-0';
-      statusIconEl.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"/></svg>';
-    }
-    const records = window.FitnessStore.getFitnessRecords(student.studentId);
-    records.sort((a, b) => a.semester.localeCompare(b.semester));
+    deficitEl.parentElement.dataset.tone = deficit > 0 ? 'amber' : 'green';
+    const passed = student.status === '\u901a\u904e';
+    document.getElementById('indivProfileStatusPanel').dataset.tone = passed ? 'green' : 'amber';
+    document.getElementById('indivProfileStatus').textContent = passed ? '\u901a\u904e' : '\u672a\u901a\u904e';
+    const tags = [];
+    if (student.isExemptAthleteOrDisabled) tags.push('\u514d\u6e2c\uff08\u9ad4\u4fdd\uff0f\u8eab\u969c\uff09');
+    if (student.transferCredit > 0) tags.push('\u8f49\u5b78\u62b5\u514d');
+    if (student.manualStatusOverride) tags.push('\u624b\u52d5\u5f37\u5236\u8986\u5beb');
+    document.getElementById('indivProfileSpecialCard').dataset.tone = tags.length ? 'amber' : 'neutral';
+    const special = document.getElementById('indivProfileSpecial');
+    special.textContent = tags.join('\u3001') || '\u7121';
+    special.classList.toggle('has-tags', tags.length > 0);
+    const records = [...window.FitnessStore.getFitnessRecords(student.studentId)]
+      .sort((a, b) => String(b.semester).localeCompare(String(a.semester), 'zh-TW', { numeric: true }));
+    document.getElementById('individualRecordCount').textContent = `\u5171 ${records.length} \u7b46`;
     const tbody = document.getElementById('individualRecordsTbody');
-    if (records.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="8" class="text-center py-10 text-slate-500 font-bold">\u8a72\u5b78\u751f\u76ee\u524d\u7121\u4efb\u4f55\u6e2c\u9a57\u660e\u7d30\u7d00\u9304</td></tr>`;
-    } else {
-      tbody.innerHTML = records.map(r => {
-        const scores = r.scores || {};
-        const isPassed = r.isPassed;
-        const resultHtml = isPassed 
-          ? `<span class="pill-success text-xs px-2 py-1">\u5408\u683c</span>`
-          : `<span class="pill-danger text-rose-700 text-xs px-2 py-1">\u672a\u5408\u683c</span>`;
-        return `
-          <tr class="border-b border-slate-100 hover:bg-slate-50 transition-colors">
-            <td class="w-[10%] text-center font-bold text-slate-800 font-mono">
-              <div>${r.semester}</div>
-              ${r.isCarriedRecord ? `<div class="mt-1 text-[10px] font-bold text-blue-600" title="\u539f\u59cb\u5b78\u865f ${window.SafeUI.escape(r.carriedFromStudentId)}">\u820a\u5b78\u865f\u627f\u63a5</div>` : ''}
-            </td>
-            <td class="w-[10%] text-center font-mono ${!isPassed ? 'text-rose-600 font-semibold' : 'text-slate-600'}">${scores.height || '-'}</td>
-            <td class="w-[10%] text-center font-mono ${!isPassed ? 'text-rose-600 font-semibold' : 'text-slate-600'}">${scores.weight || '-'}</td>
-            <td class="w-[15%] text-center font-mono ${!isPassed ? 'text-rose-600 font-semibold' : 'text-slate-600'}">${scores.sitAndReach || '-'}</td>
-            <td class="w-[15%] text-center font-mono ${!isPassed ? 'text-rose-600 font-semibold' : 'text-slate-600'}">${scores.standingLongJump || '-'}</td>
-            <td class="w-[15%] text-center font-mono ${!isPassed ? 'text-rose-600 font-semibold' : 'text-slate-600'}">${scores.sitUps || '-'}</td>
-            <td class="w-[15%] text-center font-mono ${!isPassed ? 'text-rose-600 font-semibold' : 'text-slate-600'}">${String(scores.cardio || '-').replace('\u767b\u968e:', '')}</td>
-            <td class="w-[10%] text-center">${resultHtml}</td>
-          </tr>
-        `;
-      }).join('');
-    }
+    tbody.closest('.score-scroll').scrollTop = 0;
+    const escape = window.SafeUI.escape.bind(window.SafeUI);
+    const labels = Array.from(tbody.closest('table').tHead.rows[0].cells, cell => cell.textContent);
+    tbody.innerHTML = records.map(record => {
+      const scores = record.scores || {};
+      const result = record.status || (record.isPassed ? '\u5408\u683c' : '\u4e0d\u5408\u683c');
+      const tone = result === '\u5408\u683c' ? 'pass' : result === '\u4e0d\u5408\u683c' ? 'fail' : 'neutral';
+      const values = [scores.height, scores.weight, scores.sitAndReach, scores.standingLongJump,
+        scores.sitUps, String(scores.cardio ?? '').replace(/^\u767b\u968e[:\uff1a]\s*/, '')];
+      return `<tr>
+        <th scope="row">${escape(String(record.semester).replace(/^(\d{2,3})([12])$/, '$1-$2'))}
+          ${record.isCarriedRecord ? `<small title="\u539f\u59cb\u5b78\u865f ${escape(record.carriedFromStudentId)}">\u820a\u5b78\u865f\u627f\u63a5</small>` : ''}
+        </th>
+        ${values.map((value, i) => `<td data-label="${escape(labels[i + 1])}">${escape(String(value ?? '').trim() || '\u2014')}</td>`).join('')}
+        <td><span class="fit-badge ${tone}">${escape(result)}</span></td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="8">\u76ee\u524d\u5c1a\u7121\u6aa2\u6e2c\u7d00\u9304</td></tr>';
     emptyArea.classList.add('hidden');
     resultArea.classList.remove('hidden');
   },

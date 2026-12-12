@@ -542,76 +542,39 @@
         </div>
         <!-- \u67e5\u8a62\u7d50\u679c\u5340 (\u9810\u8a2d\u96b1\u85cf) -->
         <div id="individualSearchResultArea" class="hidden space-y-3">
-          <!-- \u500b\u4eba\u8cc7\u8a0a\u5361\u7247 -->
-          <div class="corp-card p-4 sm:p-5 bg-white border border-slate-200 shadow-sm">
-            <div class="grid grid-cols-1 lg:grid-cols-[minmax(210px,0.95fr)_minmax(0,3.05fr)] gap-4">
-              <!-- \u5de6\u5074\uff1a\u57fa\u672c\u8cc7\u6599 -->
-              <div class="min-h-[132px] lg:border-r border-slate-200 px-3 lg:px-5 py-3 flex flex-col justify-center">
-                <div class="min-w-0">
-                  <div class="flex flex-wrap items-center gap-2 mb-3.5">
-                    <h2 id="indivProfileName" class="text-[24px] font-black text-slate-900 tracking-tight leading-none">\u59d3\u540d</h2>
-                  <span id="indivProfileEnrollStatus" class="px-2 py-1 rounded-full text-xs font-bold leading-none bg-blue-50 text-blue-600 border border-blue-200">\u5728\u5b78</span>
-                  </div>
-                  <div class="border-t border-slate-200 pt-3.5 space-y-1.5 text-sm text-slate-600 font-semibold">
-                    <div><span id="indivProfileId" class="font-mono">\u5b78\u865f</span></div>
-                    <div><span id="indivProfileClass">\u73ed\u7d1a</span></div>
-                  </div>
-                </div>
+          <section class="score-overview corp-card" aria-label="\u5b78\u751f\u8207\u7562\u696d\u9580\u6abb">
+            <div class="score-person">
+              <div><h2 id="indivProfileName"></h2><span id="indivProfileEnrollStatus"></span></div>
+              <dl>
+                <dt>\u5b78\u865f</dt><dd id="indivProfileId"></dd>
+                <dt>\u73ed\u7d1a</dt><dd id="indivProfileClass"></dd>
+              </dl>
+            </div>
+            <div class="score-stats">
+              <div class="score-stat"><span>\u7d2f\u8a08\u53ca\u683c\u6b21\u6578</span><strong id="indivProfilePassCount"></strong></div>
+              <div class="score-stat"><span>\u5269\u9918\u9700\u88dc\u6b21\u6578</span><strong id="indivProfileDeficit"></strong></div>
+              <div class="score-stat" id="indivProfileStatusPanel">
+                <span>\u9ad4\u9069\u80fd\u7562\u696d\u9580\u6abb</span>
+                <strong id="indivProfileStatus"></strong>
               </div>
-              <!-- \u53f3\u5074\uff1a\u56db\u9805\u9ad4\u9069\u80fd\u6458\u8981 -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.12fr_1fr] gap-3">
-                <div class="min-h-[132px] rounded-2xl bg-blue-50/35 border border-blue-100 px-3 py-4 flex flex-col items-center justify-center text-center">
-                  <div class="text-[15px] font-bold text-slate-600 mb-4 leading-tight">\u7d2f\u8a08\u53ca\u683c\u6b21\u6578</div>
-                  <div id="indivProfilePassCount" class="text-[36px] font-black text-blue-600 font-mono leading-none">0</div>
-                </div>
-                <div class="min-h-[132px] rounded-2xl bg-emerald-50/35 border border-emerald-100 px-3 py-4 flex flex-col items-center justify-center text-center">
-                  <div class="text-[15px] font-bold text-slate-600 mb-4 leading-tight">\u5269\u9918\u9700\u88dc\u6b21\u6578</div>
-                  <div id="indivProfileDeficit" class="text-[36px] font-black text-emerald-600 font-mono leading-none">2</div>
-                </div>
-                <div id="indivProfileStatusPanel" class="min-h-[132px] rounded-2xl bg-emerald-50/60 border border-emerald-200 px-3 py-4 flex flex-col items-center justify-center text-center">
-                  <div class="text-[15px] font-bold text-slate-600 leading-tight">\u9ad4\u9069\u80fd\u7562\u696d\u9580\u6abb</div>
-                  <div class="mt-4 inline-flex items-center gap-2 rounded-full bg-white/75 border border-emerald-200 px-4 py-2 shadow-sm">
-                    <div id="indivProfileStatusIcon" class="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0" aria-hidden="true">
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
-                    </div>
-                    <div id="indivProfileStatus" class="text-[28px] font-black text-emerald-700 tracking-tight leading-none">\u901a\u904e</div>
-                  </div>
-                </div>
-                <div id="indivProfileSpecialCard" class="min-h-[132px] rounded-2xl bg-amber-50/55 border border-amber-100 px-3 py-4 flex flex-col items-center justify-center text-center">
-                  <div class="text-[15px] font-bold text-slate-600 leading-tight">\u7279\u6b8a\u8eab\u5206</div>
-                  <div id="indivProfileSpecial" class="mt-4 flex flex-col items-center leading-none">
-                    <span class="text-[30px] font-black text-amber-700">\u514d\u6e2c</span>
-                    <span class="text-[13px] font-semibold text-amber-700 mt-2">\u9ad4\u4fdd\uff0f\u8eab\u969c</span>
-                  </div>
-                </div>
+              <div class="score-stat" id="indivProfileSpecialCard">
+                <span>\u7279\u6b8a\u8eab\u5206</span><strong id="indivProfileSpecial"></strong>
               </div>
             </div>
-          </div>
-          <!-- \u6b77\u5e74\u6aa2\u6e2c\u6210\u7e3e\u660e\u7d30\u8868 -->
-          <div class="corp-card overflow-hidden border border-slate-200">
-            <div class="bg-slate-50 px-6 py-4 border-b border-slate-200">
-              <h3 class="text-base font-bold text-slate-800">\u6b77\u5e74\u9ad4\u9069\u80fd\u6aa2\u6e2c\u539f\u59cb\u6578\u503c\u660e\u7d30</h3>
-            </div>
-            <div class="corp-table-container max-h-[60vh] overflow-y-auto">
-              <table class="corp-table">
-                <thead>
-                  <tr>
-                    <th class="w-[10%] text-center">\u5b78\u671f</th>
-                    <th class="w-[10%] text-center">\u8eab\u9ad8<br><span class="text-[10px] font-normal text-slate-500">\u516c\u5206</span></th>
-                    <th class="w-[10%] text-center">\u9ad4\u91cd<br><span class="text-[10px] font-normal text-slate-500">\u516c\u65a4</span></th>
-                    <th class="w-[15%] text-center">\u5750\u59ff\u9ad4\u524d\u5f4e<br><span class="text-[10px] font-normal text-slate-500">\u67d4\u8edf\u5ea6</span></th>
-                    <th class="w-[15%] text-center">\u7acb\u5b9a\u8df3\u9060<br><span class="text-[10px] font-normal text-slate-500">\u77ac\u767c\u529b</span></th>
-                    <th class="w-[15%] text-center">\u4ef0\u81e5\u8d77\u5750<br><span class="text-[10px] font-normal text-slate-500">\u808c\u8010\u529b</span></th>
-                    <th class="w-[15%] text-center">\u5fc3\u80ba\u8010\u529b<br><span class="text-[10px] font-normal text-slate-500">\u767b\u968e</span></th>
-                    <th class="w-[10%] text-center">\u55ae\u5b78\u671f\u7d50\u679c</th>
-                  </tr>
-                </thead>
-                <tbody id="individualRecordsTbody">
-                  <!-- JS \u52d5\u614b\u63d2\u5165 -->
-                </tbody>
+          </section>
+          <section class="score-history corp-card">
+            <header><h3>\u6b77\u5b78\u671f\u6aa2\u6e2c\u6210\u7e3e</h3><span id="individualRecordCount"></span></header>
+            <div class="score-scroll">
+              <table aria-label="\u6b77\u5b78\u671f\u6aa2\u6e2c\u6210\u7e3e">
+                <thead><tr>
+                  <th>\u5b78\u671f</th><th>\u8eab\u9ad8 <small>cm</small></th><th>\u9ad4\u91cd <small>kg</small></th>
+                  <th>\u5750\u59ff\u9ad4\u524d\u5f4e <small>cm</small></th><th>\u7acb\u5b9a\u8df3\u9060 <small>cm</small></th>
+                  <th>\u4ef0\u81e5\u8d77\u5750 <small>\u6b21/\u5206</small></th><th>\u5fc3\u80ba\u8010\u529b\u767b\u968e</th><th>\u6aa2\u6e2c\u7d50\u679c</th>
+                </tr></thead>
+                <tbody id="individualRecordsTbody"></tbody>
               </table>
             </div>
-          </div>
+          </section>
         </div>
         <!-- \u7a7a\u72c0\u614b\u63d0\u793a -->
         <div id="individualSearchEmpty" class="hidden corp-card p-10 sm:p-12 text-center border border-dashed border-slate-300">
