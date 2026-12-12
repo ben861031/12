@@ -124,7 +124,11 @@ window.StudentPortal = {
     }
     const resultContainer = document.getElementById('studentQueryResult');
     const emptyNotice = document.getElementById('studentQueryEmpty');
-    if (resultContainer) resultContainer.classList.add('hidden');
+    this.chartObserver?.disconnect();
+    if (resultContainer) {
+      resultContainer.replaceChildren();
+      resultContainer.classList.add('hidden');
+    }
     if (emptyNotice) {
       emptyNotice.classList.remove('hidden');
       emptyNotice.innerHTML = `
@@ -179,6 +183,8 @@ window.StudentPortal = {
       searchButton.removeAttribute('aria-busy');
     }
     if (!student) {
+      this.chartObserver?.disconnect();
+      resultContainer.replaceChildren();
       resultContainer.classList.add('hidden');
       emptyNotice.classList.remove('hidden');
       emptyNotice.innerHTML = `
@@ -200,285 +206,113 @@ window.StudentPortal = {
   },
   renderResultCard(student, lookupRecords = null) {
     const e = window.SafeUI.escape.bind(window.SafeUI);
-    const reqPass = window.FitnessStore.settings.requiredPassCount || 2;
-    const isPassed = student.status === '\u901a\u904e';
-    const passCount = Number(student.passCount || 0);
-    const passedByAdministrativeReview = isPassed && passCount < reqPass;
-    const deficitCount = isPassed ? 0 : Math.max(0, reqPass - passCount);
-    const progressPercent = isPassed ? 100 : Math.min(100, Math.round((passCount / reqPass) * 100));
-    const maskedName = this.maskStudentName(student.name);
-    let statusPillHtml = '';
-    if (isPassed) {
-      statusPillHtml = `
-        <div class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
-          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-        </div>
-        <div>
-          <div class="text-lg sm:text-xl font-bold text-emerald-700 tracking-tight">\u9580\u6abb\u5df2\u901a\u904e</div>
-          <div class="text-xs font-semibold text-slate-400">\u7562\u696d\u9580\u6abb</div>
-        </div>
-      `;
-    } else {
-      statusPillHtml = `
-        <div class="w-10 h-10 rounded-full bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
-          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
-        </div>
-        <div>
-          <div class="text-lg sm:text-xl font-bold text-rose-600 tracking-tight">\u672a\u5408\u683c</div>
-          <div class="text-xs font-semibold text-slate-400">\u7562\u696d\u9580\u6abb</div>
-        </div>
-      `;
+    const store = window.FitnessStore;
+    const required = Number(store.settings.requiredPassCount) || 2;
+    const passed = student.status === '\u901a\u904e';
+    const count = Math.max(0, Number(student.passCount) || 0);
+    const remaining = Math.max(0, required - count);
+    const percent = passed ? 100 : Math.min(100, Math.round(count / required * 100));
+    const year = student.enrollYear || store.getEnrollYearFromStudentId(student.studentId);
+    const records = lookupRecords ?? store.getFitnessRecords(student.studentId);
+    const metrics = [
+      ['standingLongJump', '\u7acb\u5b9a\u8df3\u9060 (cm)'], ['sitAndReach', '\u5750\u59ff\u9ad4\u524d\u5f4e (cm)'],
+      ['sitUps', '\u4ef0\u81e5\u8d77\u5750 (\u6b21/\u5206)'], ['cardio', '\u5fc3\u80ba\u8010\u529b\u767b\u968e']
+    ];
+    const termKey = value => String(value ?? '').trim().replace(/^(\d{2,3})[-/]([12])$/, '$1$2');
+    const terms = new Map();
+    for (const [key, flag] of Object.entries(student.semesters || {})) {
+      if (Number(flag) === 1) terms.set(termKey(key), { result: '\u5df2\u901a\u904e' });
     }
-    const semMap = student.semesters || {};
-    const passedSemesters = [];
-    Object.keys(semMap).sort().forEach(sem => {
-      if (Number(semMap[sem]) === 1) {
-        passedSemesters.push(sem);
-      }
-    });
-    let semesterListHtml = '';
-    if (passedSemesters.length > 0) {
-      semesterListHtml = `
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          ${passedSemesters.map(sem => {
-            const formattedSem = `${sem.slice(0, 3)}-${sem.slice(3)}`;
-            return `
-              <div class="flex items-center justify-between p-4 rounded-xl bg-slate-50 border border-slate-200/80 shadow-2xs hover:bg-white transition-colors">
-                <div class="flex items-center gap-3">
-                  <div class="w-10 h-10 rounded-lg bg-teal-700 text-white flex items-center justify-center font-extrabold text-xs shrink-0 font-mono shadow-2xs">
-                    ${sem}
-                  </div>
-                  <div>
-                    <div class="text-sm font-bold text-slate-900">${formattedSem} \u5b78\u671f</div>
-                    <div class="text-xs text-slate-500 font-medium">\u9ad4\u9069\u80fd\u6aa2\u6e2c\uff1a\u63a1\u8a08 1 \u6b21</div>
-                  </div>
-                </div>
-                <span class="bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs px-2.5 py-1 rounded-md font-bold">\u901a\u904e\u9054\u6a19</span>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      `;
-    } else {
-      semesterListHtml = `
-        <div class="p-8 rounded-xl bg-slate-50 border border-slate-200 border-dashed text-center">
-          <div class="w-12 h-12 bg-white text-slate-400 rounded-full border border-slate-200 shadow-2xs mx-auto flex items-center justify-center mb-3">
-            <svg class="w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          </div>
-          <div class="text-sm font-bold text-slate-700">\u76ee\u524d\u5c1a\u7121\u4efb\u4f55\u5b78\u671f\u901a\u904e\u7d00\u9304</div>
-          <div class="text-xs font-medium text-slate-400 mt-1">\u82e5\u6709\u7591\u554f\u8acb\u6d3d\u8a62\u9ad4\u80b2\u7d44\u67e5\u6838</div>
-        </div>
-      `;
+    for (const record of records) {
+      const term = termKey(record.semester);
+      if (!term) continue;
+      const status = record.status || record.testResult;
+      let result = '\u5c1a\u7121\u7d50\u679c';
+      if (['\u5408\u683c', '\u4e0d\u5408\u683c', '\u7f3a\u6e2c'].includes(status)) result = status;
+      else if (status === '\u514d\u6e2c' || record.isPassed === true) result = '\u5df2\u901a\u904e';
+      else if (record.isPassed === false) result = '\u4e0d\u5408\u683c';
+      terms.set(term, { result, scores: record.scores });
     }
-    const profileCardHtml = `
-      <!-- Administrative Academic Student Card Header (Exact Match with User Mockup) -->
-      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm mb-6 overflow-x-auto">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-5 md:gap-0 md:divide-x divide-slate-200/80 min-w-max md:min-w-0">
-          <!-- \u5340\u584a 1: \u982d\u50cf\u3001\u59d3\u540d -->
-          <div class="flex items-center gap-3.5 md:pr-6 shrink-0">
-            <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-              <svg class="w-[18px] h-[18px] text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-            </div>
-            <div class="space-y-1">
-              <div class="text-xs font-semibold text-slate-400 whitespace-nowrap">\u59d3\u540d</div>
-              <h2 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-tight whitespace-nowrap">
-                ${e(maskedName)}
-              </h2>
-            </div>
-          </div>
-          <!-- \u5340\u584a 2: \u73ed\u7d1a -->
-          <div class="space-y-1 md:px-6 shrink-0">
-            <div class="text-xs font-semibold text-slate-400 whitespace-nowrap">\u73ed\u7d1a</div>
-            <div class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight whitespace-nowrap">${e(student.className || '-')}</div>
-          </div>
-          <!-- \u5340\u584a 3: \u5b78\u865f -->
-          <div class="space-y-1 md:px-6 shrink-0">
-            <div class="text-xs font-semibold text-slate-400 whitespace-nowrap">\u5b78\u865f</div>
-            <div class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight whitespace-nowrap">${e(student.studentId)}</div>
-          </div>
-          <!-- \u5340\u584a 4: \u5165\u5b78\u5e74\u5ea6 -->
-          <div class="space-y-1 md:px-6 shrink-0">
-            <div class="text-xs font-semibold text-slate-400 whitespace-nowrap">\u5165\u5b78\u5e74\u5ea6</div>
-            <div class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight whitespace-nowrap">
-              ${e(student.enrollYear ? `${student.enrollYear} \u5b78\u5e74\u5ea6` : (window.FitnessStore.getEnrollYearFromStudentId(student.studentId) ? `${window.FitnessStore.getEnrollYearFromStudentId(student.studentId)} \u5b78\u5e74\u5ea6` : '-'))}
-            </div>
-          </div>
-          <!-- \u5340\u584a 5: \u7562\u696d\u9580\u6abb\u72c0\u614b -->
-          <div class="flex items-center gap-3 md:pl-6 shrink-0 whitespace-nowrap">
-            ${statusPillHtml}
-          </div>
-        </div>
-      </div>
-      <!-- Metric Grid Summary Cards (100% Match with Mockup 2) -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
-        <!-- \u7562\u696d\u9580\u6abb\u7d2f\u8a08\u9032\u5ea6 -->
-        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-2.5">
-              <span class="text-sm font-bold text-slate-500">\u7562\u696d\u9580\u6abb\u7d2f\u8a08\u9032\u5ea6</span>
-              <span class="text-base sm:text-lg font-bold font-mono ${isPassed ? 'text-emerald-600' : 'text-rose-600'}">
-                ${passedByAdministrativeReview ? '\u5df2\u901a\u904e' : `${progressPercent}%`}
-              </span>
-            </div>
-            <div class="text-lg sm:text-xl font-bold text-slate-900 mb-3">
-              \u5df2\u63a1\u8a08 <span class="${isPassed ? 'text-emerald-600' : 'text-blue-600'}">${passCount}</span> / ${reqPass} \u6b21
-              ${deficitCount > 0 ? `<span class="text-rose-600 text-xs font-bold ml-1.5">(\u5c1a\u5dee ${deficitCount} \u6b21)</span>` : ''}
-            </div>
-          </div>
-          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-            <div class="h-full rounded-full transition-all duration-700 ease-out ${isPassed ? 'bg-emerald-500' : 'bg-rose-500'}" style="width: ${progressPercent}%;"></div>
-          </div>
-        </div>
-        <!-- \u7562\u696d\u9580\u6abb\u5be9\u6838\u6a19\u6e96 -->
-        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-sm font-bold text-slate-500">\u7562\u696d\u9580\u6abb\u5be9\u6838\u6a19\u6e96</span>
-            <span class="bg-emerald-50 text-emerald-800 border border-emerald-200/80 text-xs px-2.5 py-0.5 rounded-full font-bold">\u6821\u898f\u898f\u5b9a</span>
-          </div>
-          <div class="flex items-center gap-2.5">
-            <div class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
-              <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
-            </div>
-            <span class="text-base sm:text-lg font-bold text-slate-900">
-              \u5408\u683c\u6a19\u6e96\uff1a\u901a\u904e\u9054 <span class="text-emerald-600 font-bold">${reqPass}</span> \u500b\u5b78\u671f
-            </span>
-          </div>
-          <div class="text-xs text-slate-400 font-semibold">
-            \u5728\u6821\u671f\u9593\u9ad4\u9069\u80fd\u6aa2\u6e2c\u6210\u7e3e\u9054\u6a19\u5373\u53ef\u63a1\u8a08\u9580\u6abb
-          </div>
-        </div>
-      </div>
-      ${Number(student.isTransfer) === 1 || Number(student.transferCredit) === 1 ? `
-        <div class="mb-6 p-4 bg-amber-50 border border-amber-200/80 rounded-2xl text-sm text-amber-900 font-bold flex items-center gap-2.5 shadow-2xs">
-          <svg class="w-5 h-5 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          <span>\u5176\u4ed6\u63a1\u8a08\u7d00\u9304\u5df2\u5b8c\u6210\u6838\u5b9a\uff0c\u4e26\u5df2\u7d0d\u5165\u7562\u696d\u9580\u6abb\u8a08\u7b97\u3002</span>
-        </div>
-      ` : ''}
-      <!-- \u6b77\u5b78\u671f\u9ad4\u9069\u80fd\u6aa2\u6e2c\u901a\u904e\u6e05\u55ae (Exact Match with Mockup 2) -->
-      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-7 mb-6">
-        <div class="flex items-center justify-between pb-4 border-b border-slate-100">
-          <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2.5">
-            <div class="w-6 h-6 rounded-full border-2 border-emerald-600 text-emerald-600 flex items-center justify-center shrink-0">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-            </div>
-            <span>\u6b77\u5b78\u671f\u9ad4\u9069\u80fd\u6aa2\u6e2c\u901a\u904e\u6e05\u55ae</span>
-          </h3>
-          <span class="bg-emerald-50 text-emerald-800 border border-emerald-200/80 px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold">
-            \u5df2\u901a\u904e ${passedSemesters.length} \u500b\u5b78\u671f
-          </span>
-        </div>
-        <div class="pt-5">
-          ${passedSemesters.length > 0 ? `
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              ${passedSemesters.map(sem => {
-                const formattedSem = `${sem.slice(0, 3)}-${sem.slice(3)}`;
-                return `
-                  <div class="flex items-center justify-between p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-slate-300 transition-colors">
-                    <div class="flex items-center gap-3.5">
-                      <div class="w-12 h-12 rounded-xl bg-teal-700 text-white flex items-center justify-center font-bold text-sm font-mono shrink-0 shadow-2xs">
-                        ${sem}
-                      </div>
-                      <div class="space-y-0.5">
-                        <div class="text-base font-bold text-slate-900">${formattedSem} \u5b78\u671f</div>
-                        <div class="text-xs text-slate-400 font-semibold">\u9ad4\u9069\u80fd\u6aa2\u6e2c\uff1a\u63a1\u8a08 1 \u6b21</div>
-                      </div>
-                    </div>
-                    <span class="bg-emerald-50 text-emerald-800 border border-emerald-200/80 text-xs px-3 py-1 rounded-full font-bold inline-flex items-center gap-1.5 shrink-0">
-                      <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                      \u901a\u904e\u9054\u6a19
-                    </span>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          ` : `
-            <div class="p-8 rounded-xl bg-slate-50 border border-slate-200 border-dashed text-center">
-              <div class="w-12 h-12 bg-white text-slate-400 rounded-full border border-slate-200 shadow-2xs mx-auto flex items-center justify-center mb-3">
-                <svg class="w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-              </div>
-              <div class="text-sm font-bold text-slate-700">\u76ee\u524d\u5c1a\u7121\u4efb\u4f55\u5b78\u671f\u901a\u904e\u7d00\u9304</div>
-              <div class="text-xs font-medium text-slate-400 mt-1">\u82e5\u6709\u7591\u554f\u8acb\u6d3d\u8a62\u9ad4\u80b2\u7d44\u67e5\u6838</div>
-            </div>
-          `}
-        </div>
-      </div>
-    `;
-    const records = Array.isArray(lookupRecords) ? lookupRecords : window.FitnessStore.getFitnessRecords(student.studentId);
-    let detailTableHtml = '';
-    if (records.length > 0) {
-      detailTableHtml = `
-        <!-- \u6b77\u5b78\u671f\u9ad4\u9069\u80fd\u56db\u9805\u8a55\u6e2c\u6307\u6a19\u660e\u7d30 (Exact Match with Mockup 3) -->
-        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-7 mb-6">
-          <!-- \u6a19\u982d -->
-          <div class="flex items-center gap-2.5 mb-5">
-            <svg class="w-6 h-6 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-            <h3 class="text-lg sm:text-xl font-bold text-slate-900">\u6b77\u5b78\u671f\u9ad4\u9069\u80fd\u56db\u9805\u8a55\u6e2c\u6307\u6a19\u660e\u7d30</h3>
-          </div>
-          <!-- \u8868\u683c\u5361\u7247\u5bb9\u5668 (\u7070\u8272 Header \u80cc\u666f + \u5713\u89d2\u5916\u6846) -->
-          <div class="rounded-2xl border border-slate-200/80 overflow-hidden bg-white">
-            <div class="overflow-x-auto">
-              <table class="w-full text-sm">
-                <thead>
-                  <tr class="bg-slate-50/90 border-b border-slate-200/80 text-slate-700 font-bold">
-                    <th class="py-3.5 px-4 text-left whitespace-nowrap">\u8a55\u6e2c\u5b78\u671f</th>
-                    <th class="py-3.5 px-4 text-center whitespace-nowrap">\u5750\u59ff\u9ad4\u524d\u5f4e (cm)</th>
-                    <th class="py-3.5 px-4 text-center whitespace-nowrap">\u7acb\u5b9a\u8df3\u9060 (cm)</th>
-                    <th class="py-3.5 px-4 text-center whitespace-nowrap">\u4ef0\u81e5\u8d77\u5750 (\u6b21/\u5206)</th>
-                    <th class="py-3.5 px-4 text-center whitespace-nowrap">\u5fc3\u80ba\u8010\u529b\u767b\u968e</th>
-                    <th class="py-3.5 px-4 text-center whitespace-nowrap">\u8a55\u6e2c\u7d50\u679c</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                  ${records.map(r => `
-                    <tr class="hover:bg-slate-50/50 transition-colors">
-                      <td class="py-4 px-4 font-bold text-slate-900 font-mono text-left whitespace-nowrap">
-                        ${e(r.semester)} \u5b78\u671f
-                      </td>
-                      <td class="py-4 px-4 text-center font-bold text-slate-800 font-mono">${e(r.scores?.sitAndReach || '-')}</td>
-                      <td class="py-4 px-4 text-center font-bold text-slate-800 font-mono">${e(r.scores?.standingLongJump || '-')}</td>
-                      <td class="py-4 px-4 text-center font-bold text-slate-800 font-mono">${e(r.scores?.sitUps || '-')}</td>
-                      <td class="py-4 px-4 text-center font-bold text-slate-800 font-mono">${e(String(r.scores?.cardio || '-').replace('\u767b\u968e:', ''))}</td>
-                      <td class="py-4 px-4 text-center whitespace-nowrap">
-                        <span class="${r.isPassed ? 'bg-emerald-50 text-emerald-800 border border-emerald-200/80' : 'bg-rose-50 text-rose-800 border border-rose-200/80'} text-xs px-3 py-1 rounded-full font-bold inline-flex items-center gap-1">
-                          <svg class="w-3.5 h-3.5 ${r.isPassed ? 'text-emerald-600' : 'text-rose-600'} shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            ${r.isPassed ? '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>' : '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>'}
-                          </svg>
-                          ${r.isPassed ? '\u5408\u683c' : '\u672a\u9054\u6a19'}
-                        </span>
-                      </td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
-            </div>
-          </div>
-          <!-- \u4e0b\u65b9\u6821\u898f\u5099\u8a3b -->
-          <div class="mt-4 flex items-center gap-1.5 text-xs font-semibold text-slate-400">
-            <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            <span>\u5404\u9805\u6307\u6a19\u6578\u503c\u4f9d\u6821\u898f\u6a19\u6e96\u9032\u884c\u8a55\u5b9a\uff0c\u8a73\u7d30\u6a19\u6e96\u8acb\u53c3\u8003\u6821\u898f\u898f\u5b9a\u3002</span>
-          </div>
-        </div>
-      `;
-    }
-    const guidanceHtml = !isPassed ? `
-      <div class="bg-rose-50/60 rounded-2xl border border-rose-200 p-6 sm:p-8">
-        <h4 class="font-bold text-rose-900 text-base mb-3 flex items-center gap-2">
-          <svg class="w-5 h-5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          \u672a\u5408\u683c\u5b78\u751f\u8aaa\u660e
-        </h4>
-        <ul class="list-disc list-inside text-sm text-slate-700 space-y-2 leading-relaxed font-medium">
-          <li><strong>\u53c3\u52a0\u5168\u6821\u9ad4\u9069\u80fd\u6aa2\u6e2c\uff1a</strong>\u8acb\u65bc\u6bcf\u5b78\u671f\u6307\u5b9a\u9031\u6b21\u5831\u540d\u5168\u6821\u9ad4\u9069\u80fd\u6aa2\u6e2c\u3002</li>
-          <li><strong>\u4fee\u7fd2\u9ad4\u9069\u80fd\u88dc\u6551\u8ab2\u7a0b\uff1a</strong>\u4fee\u7562\u76f8\u95dc\u8ab2\u7a0b\u4e14\u6210\u7e3e\u53ca\u683c\u5f8c\u53ef\u7533\u8acb\u63a1\u8a08\u3002</li>
-          <li><strong>\u514d\u6e2c\u8cc7\u683c\u7533\u8fa6\uff1a</strong>\u8f49\u5b78\u6263\u62b5\u3001\u9ad4\u4fdd\u751f\u6216\u91ab\u7642\u969c\u7919\u8acb\u651c\u5e36\u4f50\u8b49\u5411\u9ad4\u80b2\u7d44\u8fa6\u7406\u3002</li>
-        </ul>
-      </div>
-    ` : '';
+    const rows = Array.from(terms, ([term, data]) => ({ term, ...data }))
+      .sort((a, b) => b.term.localeCompare(a.term, 'zh-TW', { numeric: true }));
+    const badge = result => {
+      const color = result === '\u4e0d\u5408\u683c' ? 'fail' : ['\u5408\u683c', '\u5df2\u901a\u904e'].includes(result) ? 'pass' : 'neutral';
+      return `<span class="fit-badge ${color}">${result}</span>`;
+    };
+    const score = (row, key) => {
+      if (row.result === '\u7f3a\u6e2c') return '';
+      return String(row.scores?.[key] ?? '').replace(/^\u767b\u968e[:\uff1a]/, '').trim();
+    };
+    const message = passed ? '\u5df2\u9054\u6210\u7562\u696d\u9580\u6abb' : remaining ? `\u5c1a\u9700 ${remaining} \u6b21\u5373\u53ef\u9054\u6210\u9580\u6abb` : '\u6b21\u6578\u5df2\u9054\u6a19\uff0c\u8acb\u78ba\u8a8d\u9580\u6abb\u72c0\u614b';
     const container = document.getElementById('studentQueryResult');
     container.innerHTML = `
-      ${profileCardHtml}
-      ${detailTableHtml}
-      ${guidanceHtml}
-    `;
+      <div class="fit-dashboard">
+        <section class="fit-summary fit-panel">
+          <div>
+            <h3>${e(this.maskStudentName(student.name))}</h3>
+            <dl>${[['\u5b78\u865f', student.studentId], ['\u73ed\u7d1a', student.className], ['\u5165\u5b78\u5e74\u5ea6', year]].map(([k,v]) =>
+              `<dt>${k}</dt><dd>${e(v || '\u2014')}</dd>`).join('')}</dl>
+          </div>
+          <div class="fit-progress" style="--progress:${percent}%;--accent:${passed ? '#059669' : '#2563eb'}">
+            <div class="fit-ring"><strong>${percent}%</strong></div>
+            <div><h3>\u7562\u696d\u9580\u6abb\u9032\u5ea6</h3>${passed && remaining ? '\u5df2\u6838\u5b9a\u901a\u904e' : `\u5df2\u901a\u904e ${count} / ${required} \u6b21`}</div>
+          </div>
+          <div class="fit-note ${passed ? 'done' : ''}" role="status">
+            <strong>${message}</strong>
+            ${passed ? '' : remaining ? '<button type="button">\u67e5\u770b\u88dc\u6e2c\u516c\u544a \u2192</button>' : '\u8acb\u6d3d\u9ad4\u80b2\u53ca\u6d3b\u52d5\u7d44\uff08\u5206\u6a5f 2213\uff09'}
+          </div>
+        </section>
+        <section class="fit-panel"><h3>\u6b77\u5b78\u671f\u6aa2\u6e2c\u7d50\u679c</h3>
+          <ol class="fit-history">${rows.map(r => `<li>${e(r.term.replace(/^(\d{2,3})([12])$/, '$1 \u5b78\u5e74\u5ea6\u7b2c $2 \u5b78\u671f'))}${badge(r.result)}</li>`).join('')}</ol>
+          ${rows.length ? '' : '\u76ee\u524d\u5c1a\u7121\u6aa2\u6e2c\u7d00\u9304'}
+        </section>
+        <section class="fit-panel">
+          <div class="fit-head"><h3>\u6210\u7e3e\u8da8\u52e2</h3><select aria-label="\u6aa2\u6e2c\u9805\u76ee">${metrics.map(([key,name]) => `<option value="${key}">${name}</option>`).join('')}</select></div>
+          <div class="fit-chart" aria-live="polite"></div>
+        </section>
+        <details class="fit-panel"><summary>\u6b77\u5b78\u671f\u6aa2\u6e2c\u6210\u7e3e\u660e\u7d30</summary>
+          <div style="overflow-x:auto"><table><thead><tr><th>\u5b78\u671f</th>${metrics.map(([,name]) => `<th>${name}</th>`).join('')}<th>\u7d50\u679c</th></tr></thead>
+          <tbody>${rows.map(r => `<tr><th>${e(r.term)}</th>${metrics.map(([key]) => `<td>${e(score(r,key) || '\u2014')}</td>`).join('')}<td>${badge(r.result)}</td></tr>`).join('')}</tbody></table></div>
+          ${rows.length ? '' : '\u76ee\u524d\u5c1a\u7121\u6aa2\u6e2c\u7d00\u9304'}
+        </details>
+        ${passed ? '' : '<details class="fit-panel"><summary>\u5982\u4f55\u9054\u6210\u7562\u696d\u9580\u6abb\uff1f</summary>\u6bcf\u5b78\u671f\u53ef\u5831\u540d\u5168\u6821\u9ad4\u9069\u80fd\u6aa2\u6e2c\u3002\u4fee\u7562\u9ad4\u9069\u80fd\u88dc\u6551\u8ab2\u7a0b\u4e14\u6210\u7e3e\u53ca\u683c\uff0c\u4e5f\u53ef\u7533\u8acb\u8a8d\u5217\u3002\u5176\u4ed6\u8cc7\u683c\u8207\u6210\u7e3e\u7591\u554f\u8acb\u6d3d\u9ad4\u80b2\u53ca\u6d3b\u52d5\u7d44\uff08\u5206\u6a5f 2213\uff09\u3002</details>'}
+      </div>`;
+    container.querySelector('.fit-note button')?.addEventListener('click', () => {
+      window.App.switchTab('announcements');
+      this.clearAnnouncementSearch();
+      this.filterAnnouncementCategory('\u88dc\u6e2c\u516c\u544a');
+    });
+    const select = container.querySelector('select');
+    const chart = container.querySelector('.fit-chart');
+    const draw = () => {
+      const points = rows.slice().reverse().map(r => ({
+        term: r.term.replace(/^(\d{2,3})([12])$/, '$1-$2'), value: score(r, select.value)
+      })).filter(p => p.value && Number.isFinite(Number(p.value)));
+      if (!points.length) {
+        chart.textContent = '\u6b64\u9805\u76ee\u5c1a\u7121\u6210\u7e3e';
+        return;
+      }
+      const values = points.map(p => Number(p.value));
+      const min = Math.min(...values);
+      const range = Math.max(...values) - min;
+      const width = Math.max(220, chart.clientWidth, points.length * 72);
+      const coords = points.map((p,i) => ({
+        x: points.length === 1 ? width/2 : 38 + i * (width - 76) / (points.length - 1),
+        y: range ? 125 - (Number(p.value) - min) / range * 88 : 82
+      }));
+      chart.innerHTML = `<svg width="${width}" height="176" viewBox="0 0 ${width} 176" role="img" aria-label="${e(points.map(p=>p.term+' \u5b78\u671f '+p.value).join('\uff0c'))}">
+        ${[37,81,125].map(y=>`<path d="M0 ${y} H${width}" stroke="#dbe5f3" stroke-dasharray="4 4"/>`).join('')}
+        <polyline points="${coords.map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke="#2563eb" stroke-width="3"/>
+        ${coords.map(({x,y},i)=>`<circle cx="${x}" cy="${y}" r="5" fill="white" stroke="#2563eb" stroke-width="3"/>
+          <text x="${x}" y="${y-13}">${e(points[i].value)}</text><text x="${x}" y="161">${e(points[i].term)}</text>`).join('')}
+      </svg>`;
+      chart.scrollLeft = chart.scrollWidth;
+    };
+    select.addEventListener('change', draw);
+    this.chartObserver?.disconnect();
+    this.chartObserver = new ResizeObserver(draw);
+    this.chartObserver.observe(chart);
+    draw();
   },
   showToast(msg, type = 'info') {
     if (window.App && window.App.showToast) window.App.showToast(msg, type);
