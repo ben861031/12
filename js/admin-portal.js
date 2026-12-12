@@ -36,6 +36,15 @@ window.AdminPortal = {
   },
   bindEvents() {
     document.querySelectorAll('[data-admin-view]').forEach(el => {
+      if (el.tagName === 'BUTTON' && el.hasAttribute('onclick')) return;
+      el.setAttribute('role', 'button');
+      el.tabIndex = 0;
+      el.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          el.click();
+        }
+      });
       el.addEventListener('click', (e) => {
         const view = e.currentTarget.getAttribute('data-admin-view');
         this.switchView(view);
@@ -259,6 +268,7 @@ window.AdminPortal = {
   },
   switchView(viewName) {
     if (viewName !== this.activeView) {
+      window.AdminUI?.closeDanger();
       window.FitnessStore.selectedStudentIds.clear();
       document.getElementById('batchActionBar')?.classList.add('hidden');
     }
@@ -277,6 +287,8 @@ window.AdminPortal = {
     document.querySelectorAll('[data-admin-view]').forEach(el => {
       const vName = el.getAttribute('data-admin-view');
       const isActive = vName === viewName;
+      if (isActive) el.setAttribute('aria-current', 'page');
+      else el.removeAttribute('aria-current');
       if (isActive) {
         el.classList.add('active');
         if (el.tagName === 'BUTTON') {
@@ -402,7 +414,7 @@ window.AdminPortal = {
       analytics: '\u5168\u6821\u8207\u5404\u73ed\u7d1a\u9ad4\u9069\u80fd\u901a\u904e\u7387\u7d71\u8a08\u5206\u6790\u5716\u8868',
       risk: '\u9700\u52a0\u5f37\u8f14\u5c0e\u8207\u88dc\u6e2c\u5b78\u751f\u8ffd\u8e64\u540d\u55ae',
       logs: '\u7ba1\u7406\u54e1\u8207\u6559\u8077\u54e1\u7cfb\u7d71\u64cd\u4f5c\u8ecc\u8de1\u7d00\u9304',
-      settings: '\u6b0a\u9650\u63a7\u5236\u8207\u7cfb\u7d71\u53c3\u6578\u504f\u597d\u8a2d\u5b9a',
+      settings: '\u96f2\u7aef\u540c\u6b65\u3001\u5e33\u865f\u6b0a\u9650\u8207\u8cc7\u6599\u7dad\u8b77',
       announcements: '\u5e73\u53f0\u6700\u65b0\u6d88\u606f\u8207\u516c\u544a\u5167\u5bb9\u7de8\u8f2f'
     };
     const elSubtitle = document.getElementById('adminPageSubtitle');
@@ -452,6 +464,7 @@ window.AdminPortal = {
     const row = document.getElementById(rowId);
     if (row) {
       row.classList.toggle('hidden');
+      document.querySelector('[aria-controls="' + rowId + '"]')?.setAttribute('aria-expanded', String(!row.classList.contains('hidden')));
     }
   },
   renderCurrentView() {
@@ -467,7 +480,10 @@ window.AdminPortal = {
     if (this.activeView === 'risk') this.renderRiskTracking();
     if (this.activeView === 'logs' && this.currentAdminUser?.role !== 'staff') this.prepareAuditLogs();
     if (this.activeView === 'announcements') this.renderAnnouncementsManagement();
-    if (this.activeView === 'settings' && this.currentAdminUser?.role !== 'staff') this.renderAdminAccountsManagement();
+    if (this.activeView === 'settings' && this.currentAdminUser?.role !== 'staff') {
+      window.AdminUI?.refreshParameters();
+      this.renderAdminAccountsManagement();
+    }
   },
   async clearAllSystemData() {
     if (confirm('\u78ba\u5b9a\u8981\u6e05\u9664\u6240\u6709\u7cfb\u7d71\u8cc7\u6599\u55ce\uff1f\n\n\u9019\u5c07\u6703\u522a\u9664\u6240\u6709\u5b78\u751f\u5b78\u7c4d\u3001\u6210\u7e3e\u7d00\u9304\u8207\u64cd\u4f5c\u7d00\u9304\uff0c\u4e14\u7121\u6cd5\u5fa9\u539f\uff01')) {
@@ -626,8 +642,29 @@ window.AdminPortal = {
     populateDropdown('thresholdAdmissionFilter', admissions, '\u5165\u5b78\u65b9\u5f0f (\u5168\u9078)');
     populateDropdown('thresholdIdentityFilter', identities, '\u8eab\u5206 (\u5168\u9078)');
   },
-  renderStudentRoster() {
-    this.renderFilterDropdowns();
+  rosterOutcome: '',
+  selectOutcome(value) {
+    if (this.activeView === 'threshold') {
+      const select = document.getElementById('thresholdStatusFilter');
+      select.value = value === select.value ? '' : value;
+      this.resetThresholdPageAndRender();
+    } else if (this.activeView === 'roster') {
+      this.rosterOutcome = value === this.rosterOutcome ? '' : value;
+      this.resetRosterPageAndRender();
+    }
+  },
+  filterOutcome(rows, outcome) {
+    if (!outcome) return rows;
+    if (outcome === '\u514d\u6e2c') return rows.filter(s => s.status === '\u514d\u6e2c' || Number(s.isExemptAthleteOrDisabled) > 0 || Number(s.exemptCredit) === 2);
+    return rows.filter(s => (s.status === '\u4e0d\u901a\u904e') === (outcome === '\u4e0d\u901a\u904e'));
+  },
+  renderOutcome(view, base, outcome) {
+    const rows = this.filterOutcome(base, outcome);
+    this.renderHeaderSummary(base);
+    window.AdminUI?.syncFilters(view, outcome, rows.length);
+    return rows;
+  },
+  rosterBaseRows() {
     const students = this.getValidStudents();
     const search = (document.getElementById('rosterSearchInput')?.value || '').toLowerCase().trim();
     const year = document.getElementById('rosterEnrollYearFilter')?.value || '';
@@ -636,7 +673,7 @@ window.AdminPortal = {
     const trueYear = document.getElementById('rosterTrueYearFilter')?.value || '';
     const admission = document.getElementById('rosterAdmissionFilter')?.value || '';
     const identity = document.getElementById('rosterIdentityFilter')?.value || '';
-    const filtered = students.filter(s => {
+    return students.filter(s => {
       const eYear = s.className ? s.className[2] : '';
       const text = `${s.studentId} ${s.name} ${s.className} ${eYear}`.toLowerCase();
       const matchKeyword = !search || text.includes(search);
@@ -650,7 +687,10 @@ window.AdminPortal = {
       const matchIdentity = !identity || (s.identityStatus && s.identityStatus === identity);
       return matchKeyword && matchYear && matchClass && matchStatus && matchTrueYear && matchAdmission && matchIdentity;
     });
-    this.renderHeaderSummary(filtered);
+  },
+  renderStudentRoster() {
+    this.renderFilterDropdowns();
+    const filtered = this.renderOutcome('roster', this.rosterBaseRows(), this.rosterOutcome);
     const tbody = document.getElementById('erpRosterTbody');
     if (!tbody) return;
     if (filtered.length === 0) {
@@ -726,34 +766,35 @@ window.AdminPortal = {
     this.renderStudentRoster();
     document.querySelector('#erpView_roster .corp-table-container')?.scrollTo({ top: 0, behavior: 'smooth' });
   },
-  renderThresholdAudit() {
-    this.renderFilterDropdowns();
+  thresholdBaseRows() {
     const students = this.getValidStudents();
     const search = (document.getElementById('thresholdSearchInput')?.value || '').toLowerCase().trim();
     const year = document.getElementById('thresholdEnrollYearFilter')?.value || '';
     const cls = document.getElementById('thresholdClassFilter')?.value || '';
-    const status = document.getElementById('thresholdStatusFilter')?.value || '';
     const rStatusFilter = document.getElementById('thresholdRosterStatusFilter')?.value || '';
     const trueYear = document.getElementById('thresholdTrueYearFilter')?.value || '';
     const admission = document.getElementById('thresholdAdmissionFilter')?.value || '';
     const identity = document.getElementById('thresholdIdentityFilter')?.value || '';
-    const filtered = students.filter(s => {
+    return students.filter(s => {
       const eYear = s.className ? s.className[2] : '';
       const semText = s.semesters ? Object.keys(s.semesters).filter(k => s.semesters[k] === 1).join(' ') : '';
       const text = `${s.studentId} ${s.name} ${s.className} ${s.specialIdentity} ${s.otherNotes} ${s.reason} ${semText}`.toLowerCase();
       const matchKeyword = !search || text.includes(search);
       const matchYear = !year || eYear === year;
       const matchClass = !cls || s.className === cls;
-      const matchStatus = !status || s.status === status;
       const rStatus = this.normalizeRosterStatus(s.rosterStatus);
       const matchRosterStatus = !rStatusFilter || rStatus === rStatusFilter;
       const sTrueYear = s.enrollYear || window.FitnessStore.getEnrollYearFromStudentId(s.studentId);
       const matchTrueYear = !trueYear || sTrueYear === trueYear;
       const matchAdmission = !admission || (s.admissionMethod && s.admissionMethod === admission);
       const matchIdentity = !identity || (s.identityStatus && s.identityStatus === identity);
-      return matchKeyword && matchYear && matchClass && matchStatus && matchRosterStatus && matchTrueYear && matchAdmission && matchIdentity;
+      return matchKeyword && matchYear && matchClass && matchRosterStatus && matchTrueYear && matchAdmission && matchIdentity;
     });
-    this.renderHeaderSummary(filtered);
+  },
+  renderThresholdAudit() {
+    this.renderFilterDropdowns();
+    const status = document.getElementById('thresholdStatusFilter')?.value || '';
+    const filtered = this.renderOutcome('threshold', this.thresholdBaseRows(), status);
     const totalPages = Math.max(1, Math.ceil(filtered.length / this.thresholdPageSize));
     this.thresholdPage = Math.min(Math.max(1, this.thresholdPage), totalPages);
     const pageStart = (this.thresholdPage - 1) * this.thresholdPageSize;
@@ -2334,27 +2375,7 @@ window.AdminPortal = {
       this.showToast('\u7cfb\u7d71\u76ee\u524d\u7121\u5b78\u751f\u8cc7\u6599\u53ef\u4f9b\u532f\u51fa', 'warning');
       return;
     }
-    const search = (document.getElementById('rosterSearchInput')?.value || '').toLowerCase().trim();
-    const year = document.getElementById('rosterEnrollYearFilter')?.value || '';
-    const cls = document.getElementById('rosterClassFilter')?.value || '';
-    const status = document.getElementById('rosterStatusFilter')?.value || '';
-    const trueYear = document.getElementById('rosterTrueYearFilter')?.value || '';
-    const admission = document.getElementById('rosterAdmissionFilter')?.value || '';
-    const identity = document.getElementById('rosterIdentityFilter')?.value || '';
-    const filtered = students.filter(s => {
-      const eYear = s.className ? s.className[2] : '';
-      const text = `${s.studentId} ${s.name} ${s.className} ${eYear}`.toLowerCase();
-      const matchKeyword = !search || text.includes(search);
-      const matchYear = !year || eYear === year;
-      const matchClass = !cls || s.className === cls;
-      const rStatus = this.normalizeRosterStatus(s.rosterStatus);
-      const matchStatus = !status || rStatus === status;
-      const sTrueYear = s.enrollYear || window.FitnessStore.getEnrollYearFromStudentId(s.studentId);
-      const matchTrueYear = !trueYear || sTrueYear === trueYear;
-      const matchAdmission = !admission || (s.admissionMethod && s.admissionMethod === admission);
-      const matchIdentity = !identity || (s.identityStatus && s.identityStatus === identity);
-      return matchKeyword && matchYear && matchClass && matchStatus && matchTrueYear && matchAdmission && matchIdentity;
-    });
+    const filtered = this.filterOutcome(this.rosterBaseRows(), this.rosterOutcome);
     if (filtered.length === 0) {
       this.showToast('\u6240\u9078\u7be9\u9078\u689d\u4ef6\u4e0b\u67e5\u7121\u4efb\u4f55\u5b78\u7c4d\u8cc7\u6599\u53ef\u4f9b\u532f\u51fa\uff01', 'warning');
       return;
@@ -2397,6 +2418,10 @@ window.AdminPortal = {
     if (specSelect) {
       specSelect.innerHTML = classes.map(c => `<option value="${c}">${c}</option>`).join('');
     }
+    const scope = document.getElementById('exportGradeScope');
+    scope.value = this.activeView === 'threshold' ? 'current' : 'all';
+    this.onExportScopeChange(scope.value);
+    document.getElementById('exportStatusFilter').value = 'all';
     const modal = document.getElementById('exportModal');
     if (modal) modal.classList.remove('hidden');
   },
@@ -2421,7 +2446,9 @@ window.AdminPortal = {
     const specClass = document.getElementById('exportSpecificClassSelect')?.value || '';
     const statusFilter = document.getElementById('exportStatusFilter')?.value || 'all';
     const sheetStruct = document.getElementById('exportSheetStructure')?.value || 'single_sheet';
-    let filtered = students.filter(s => {
+    let filtered = scope === 'current'
+      ? this.filterOutcome(this.thresholdBaseRows(), document.getElementById('thresholdStatusFilter').value)
+      : students.filter(s => {
       const cls = s.className || '';
       const isEnrolled = this.normalizeRosterStatus(s.rosterStatus) === '\u5728\u5b78';
       let matchScope = true;
@@ -2433,7 +2460,7 @@ window.AdminPortal = {
     if (statusFilter === 'failed_only') {
       filtered = filtered.filter(s => s.status === '\u4e0d\u901a\u904e');
     } else if (statusFilter === 'passed_only') {
-      filtered = filtered.filter(s => s.status === '\u901a\u904e');
+      filtered = this.filterOutcome(filtered, '\u901a\u904e');
     }
     if (filtered.length === 0) {
       this.showToast('\u6240\u9078\u7be9\u9078\u689d\u4ef6\u4e0b\u67e5\u7121\u4efb\u4f55\u5b78\u751f\u8cc7\u6599\uff01', 'warning');

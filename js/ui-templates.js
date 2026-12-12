@@ -166,7 +166,7 @@
           </div>
           <div class="min-w-0">
             <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">ADMIN PORTAL</div>
-            <div class="text-base font-extrabold text-slate-900 mt-1">\u7cfb\u7d71\u7ba1\u7406\u5f8c\u53f0</div>
+            <div class="text-base font-extrabold text-slate-900 mt-1">\u9ad4\u9069\u80fd\u7ba1\u7406\u5f8c\u53f0</div>
           </div>
         </div>
         <div class="corp-sidebar-navigation-panel">
@@ -321,44 +321,44 @@
       <!-- \u7d71\u8a08\u6578\u64da\u770b\u677f (\u50c5\u5728\u3010\u5b78\u751f\u540d\u518a\u3011\u3001\u3010\u9580\u6abb\u67e5\u8a62\u3011\u3001\u3010\u672a\u5408\u683c\u540d\u55ae\u3011\u986f\u793a) -->
       <div id="adminHeaderStatContainer" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <!-- \u5361\u7247 1: \u7e3d\u5b78\u751f\u6578 -->
-        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs flex items-center gap-4">
-          <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-100/80">
+        <button type="button" data-outcome="" aria-pressed="false" title="\u986f\u793a\u6240\u6709\u7b26\u5408\u5176\u4ed6\u7be9\u9078\u689d\u4ef6\u7684\u5b78\u751f" class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs flex items-center gap-4">
+          <span class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-100/80">
             <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-          </div>
-          <div>
-            <div class="text-xs font-bold text-slate-500">\u7e3d\u5b78\u751f\u6578</div>
-            <div class="flex items-baseline gap-1 mt-0.5">
+          </span>
+          <span>
+            <span class="text-xs font-bold text-slate-500">\u7e3d\u5b78\u751f\u6578</span>
+            <span class="flex items-baseline gap-1 mt-0.5">
               <span id="hdrStatTotal" class="text-2xl sm:text-3xl font-black text-slate-900 font-mono">0</span>
               <span class="text-xs font-semibold text-slate-500">\u4eba</span>
-            </div>
-          </div>
-        </div>
+            </span>
+          </span>
+        </button>
         <!-- \u5361\u7247 2: \u5408\u683c\u4eba\u6578 (\u6de1\u7da0\u5e95\u8272\u5fae\u5149) -->
-        <div class="bg-[#f0fdf4] rounded-2xl border border-[#bbf7d0]/80 p-4 sm:p-5 shadow-2xs flex items-center gap-4">
-          <div class="w-12 h-12 rounded-full bg-[#dcfce7] text-[#16a34a] flex items-center justify-center shrink-0 border border-[#bbf7d0]">
+        <button type="button" data-outcome="\u901a\u904e" aria-pressed="false" title="\u53ea\u770b\u5408\u683c\u5b78\u751f\uff0c\u518d\u6309\u4e00\u6b21\u53d6\u6d88" class="bg-[#f0fdf4] rounded-2xl border border-[#bbf7d0]/80 p-4 sm:p-5 shadow-2xs flex items-center gap-4">
+          <span class="w-12 h-12 rounded-full bg-[#dcfce7] text-[#16a34a] flex items-center justify-center shrink-0 border border-[#bbf7d0]">
             <svg class="w-6 h-6 text-[#16a34a]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          </div>
-          <div>
-            <div class="text-xs font-bold text-[#15803d]">\u5408\u683c\u4eba\u6578</div>
-            <div class="flex items-baseline gap-1 mt-0.5">
+          </span>
+          <span>
+            <span class="text-xs font-bold text-[#15803d]">\u5408\u683c\u4eba\u6578</span>
+            <span class="flex items-baseline gap-1 mt-0.5">
               <span id="hdrStatPassed" class="text-2xl sm:text-3xl font-black text-[#15803d] font-mono">0</span>
               <span class="text-xs font-semibold text-[#15803d]">\u4eba</span>
-            </div>
-          </div>
-        </div>
+            </span>
+          </span>
+        </button>
         <!-- \u5361\u7247 3: \u672a\u5408\u683c\u4eba\u6578 (\u6de1\u7d05\u5e95\u8272\u5fae\u5149) -->
-        <div class="bg-[#fef2f2] rounded-2xl border border-[#fecaca]/80 p-4 sm:p-5 shadow-2xs flex items-center gap-4">
-          <div class="w-12 h-12 rounded-full bg-[#fee2e2] text-[#dc2626] flex items-center justify-center shrink-0 border border-[#fecaca]">
+        <button type="button" data-outcome="\u4e0d\u901a\u904e" aria-pressed="false" title="\u53ea\u770b\u672a\u5408\u683c\u5b78\u751f\uff0c\u518d\u6309\u4e00\u6b21\u53d6\u6d88" class="bg-[#fef2f2] rounded-2xl border border-[#fecaca]/80 p-4 sm:p-5 shadow-2xs flex items-center gap-4">
+          <span class="w-12 h-12 rounded-full bg-[#fee2e2] text-[#dc2626] flex items-center justify-center shrink-0 border border-[#fecaca]">
             <svg class="w-6 h-6 text-[#dc2626]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          </div>
-          <div>
-            <div class="text-xs font-bold text-[#b91c1c]">\u672a\u5408\u683c\u4eba\u6578</div>
-            <div class="flex items-baseline gap-1 mt-0.5">
+          </span>
+          <span>
+            <span class="text-xs font-bold text-[#b91c1c]">\u672a\u5408\u683c\u4eba\u6578</span>
+            <span class="flex items-baseline gap-1 mt-0.5">
               <span id="hdrStatFailed" class="text-2xl sm:text-3xl font-black text-[#dc2626] font-mono">0</span>
               <span class="text-xs font-semibold text-[#b91c1c]">\u4eba</span>
-            </div>
-          </div>
-        </div>
+            </span>
+          </span>
+        </button>
         <!-- \u5361\u7247 4: \u5408\u683c\u7387 -->
         <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs flex items-center gap-4">
           <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-100/80">
@@ -399,7 +399,7 @@
               <option value="\u975e\u5728\u5b78">\u975e\u5728\u5b78</option>
             </select>
             <!-- \u66f4\u591a\u7be9\u9078 \u6309\u9215 -->
-            <button onclick="AdminPortal.toggleMoreFilters('roster')" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-3.5 py-2.5 rounded-xl text-sm font-semibold shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer shrink-0">
+            <button aria-controls="rosterMoreFiltersRow" aria-expanded="false" onclick="AdminPortal.toggleMoreFilters('roster')" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-3.5 py-2.5 rounded-xl text-sm font-semibold shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer shrink-0">
               <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
               <span>\u66f4\u591a\u7be9\u9078</span>
             </button>
@@ -476,7 +476,7 @@
               <option value="\u514d\u6e2c">\u514d\u6e2c</option>
             </select>
             <!-- \u66f4\u591a\u7be9\u9078 \u6309\u9215 -->
-            <button onclick="AdminPortal.toggleMoreFilters('threshold')" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-3.5 py-2.5 rounded-xl text-sm font-semibold shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer shrink-0">
+            <button aria-controls="thresholdMoreFiltersRow" aria-expanded="false" onclick="AdminPortal.toggleMoreFilters('threshold')" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-3.5 py-2.5 rounded-xl text-sm font-semibold shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer shrink-0">
               <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
               <span>\u66f4\u591a\u7be9\u9078</span>
             </button>
@@ -743,11 +743,13 @@
       </div>
       <!-- ==================== \u6a21\u7d44 8: \u7cfb\u7d71\u8a2d\u5b9a ==================== -->
       <div id="erpView_settings" class="hidden space-y-3">
-        <!-- \u5340\u584a 1: \u96f2\u7aef\u540c\u6b65\u8207\u5099\u4efd\u4e2d\u5fc3 (Firebase Dual-Sync Center) -->
-        <div class="settings-section-heading">
-          <span class="settings-section-number">1</span>
-          <div><h3>Firebase \u96f2\u7aef\u8cc7\u6599</h3><p>\u624b\u52d5\u63a8\u64ad\u3001\u62c9\u53d6\u8207\u8de8\u700f\u89bd\u5668\u8cc7\u6599\u540c\u6b65</p></div>
-        </div>
+          <div role="tablist" class="settings-tabs" aria-label="\u7cfb\u7d71\u8a2d\u5b9a">
+            <button type="button" id="tab-sync" role="tab" aria-controls="settings-sync" aria-selected="true" tabindex="0">\u96f2\u7aef\u540c\u6b65</button>
+            <button type="button" id="tab-accounts" role="tab" aria-controls="settings-accounts" aria-selected="false" tabindex="-1">\u5e33\u865f\u7ba1\u7406</button>
+            <button type="button" id="tab-maintenance" role="tab" aria-controls="settings-maintenance" aria-selected="false" tabindex="-1">\u8cc7\u6599\u7dad\u8b77</button>
+            <button type="button" id="tab-parameters" role="tab" aria-controls="settings-parameters" aria-selected="false" tabindex="-1">\u7cfb\u7d71\u53c3\u6578</button>
+          </div>
+          <section id="settings-sync" role="tabpanel" aria-labelledby="tab-sync" tabindex="0">
         <div class="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-2xs">
           <div class="flex items-center gap-3 pb-4 border-b border-slate-100 mb-4">
             <div class="w-10 h-10 rounded-xl bg-teal-50 text-[#0d9488] flex items-center justify-center shrink-0 border border-teal-100">
@@ -769,12 +771,8 @@
             </button>
           </div>
         </div>
-        <!-- \u5340\u584a 2: \u5e33\u865f\u8207\u6b0a\u9650\u7ba1\u7406\uff08\u500b\u4eba\u5bc6\u78bc\u7d71\u4e00\u7531\u5de6\u5074\u5165\u53e3\u4fee\u6539\uff09 -->
-        <div class="space-y-3">
-          <div class="settings-section-heading">
-            <span class="settings-section-number">2</span>
-            <div><h3>\u5e33\u865f\u8207\u6b0a\u9650\u7ba1\u7406</h3><p>\u96c6\u4e2d\u7ba1\u7406\u59d3\u540d\u3001\u767b\u5165\u5e33\u865f\u3001\u89d2\u8272\u3001\u72c0\u614b\u53ca\u7ba1\u7406\u8005\u91cd\u8a2d\u5bc6\u78bc</p></div>
-          </div>
+          </section>
+          <section id="settings-accounts" role="tabpanel" aria-labelledby="tab-accounts" tabindex="0" hidden>
           <div class="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-2xs flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-100 mb-4">
@@ -810,13 +808,8 @@
               <p class="text-[11px] leading-relaxed text-slate-500 mt-2">\u5bc6\u78bc\u4e0d\u6703\u986f\u793a\u6216\u5132\u5b58\u5728\u672c\u7cfb\u7d71\u3002\u505c\u7528\u8207\u5bc6\u78bc\u91cd\u8a2d\u6703\u7acb\u5373\u64a4\u92b7 Firebase \u66f4\u65b0\u6b0a\u6756\uff0c\u6700\u665a\u65bc\u65e2\u6709\u767b\u5165\u6191\u8b49\u5230\u671f\u5f8c\u5b8c\u5168\u5931\u6548\u3002</p>
             </div>
           </div>
-        </div>
-        <!-- \u5340\u584a 3: \u7cfb\u7d71\u8cc7\u6599\u7a3d\u6838\u8207\u7279\u5b9a\u5b78\u671f\u7ba1\u7406 (2-Column Grid) -->
-        <div class="space-y-3">
-          <div class="settings-section-heading">
-            <span class="settings-section-number">3</span>
-            <div><h3>\u8cc7\u6599\u7dad\u8b77</h3><p>\u91cd\u65b0\u8a08\u7b97\u9580\u6abb\uff0c\u6216\u8655\u7406\u532f\u5165\u932f\u8aa4\u7684\u7279\u5b9a\u5b78\u671f\u8cc7\u6599</p></div>
-          </div>
+          </section>
+          <section id="settings-maintenance" role="tabpanel" aria-labelledby="tab-maintenance" tabindex="0" hidden>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- \u5168\u6821\u9580\u6abb\u8cc7\u6599\u81ea\u52d5\u6821\u6b63 -->
           <div class="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-2xs flex flex-col justify-between">
@@ -861,12 +854,8 @@
             </div>
           </div>
           </div>
-        </div>
-        <!-- \u5340\u584a 4: \u5371\u96aa\u64cd\u4f5c\u5340 (Danger Zone) -->
-        <div class="settings-section-heading settings-section-heading-danger">
-          <span class="settings-section-number">4</span>
-          <div><h3>\u5371\u96aa\u64cd\u4f5c</h3><p>\u4e0d\u53ef\u5fa9\u539f\u7684\u5168\u6821\u8cc7\u6599\u6e05\u9664\u529f\u80fd</p></div>
-        </div>
+          <details class="settings-danger">
+            <summary>\u6e05\u9664\u5168\u6821\u8cc7\u6599\uff08\u7121\u6cd5\u5fa9\u539f\uff09</summary>
         <div class="bg-rose-50/50 border border-rose-200/80 rounded-2xl p-5 sm:p-6 shadow-2xs">
           <div class="flex items-center gap-3 pb-3 border-b border-rose-200/60 mb-4">
             <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 border border-rose-200">
@@ -885,7 +874,18 @@
             </button>
           </div>
         </div>
-      </div>
+          </details>
+          </section>
+          <section id="settings-parameters" role="tabpanel" aria-labelledby="tab-parameters" tabindex="0" hidden>
+            <p>\u76ee\u524d\u4f7f\u7528\u7684\u8a2d\u5b9a\uff08\u552f\u8b80\uff09</p>
+            <dl>
+              <div><dt>\u7562\u696d\u9580\u6abb</dt><dd id="paramPass"></dd></div>
+              <div><dt>\u76ee\u524d\u5b78\u671f</dt><dd id="paramSemester"></dd></div>
+              <div><dt>\u5b78\u6821\u4fe1\u7bb1\u7db2\u57df</dt><dd id="paramDomain"></dd></div>
+              <div><dt>\u540d\u518a\u6bcf\u9801\u7b46\u6578</dt><dd id="paramRows"></dd></div>
+            </dl>
+          </section>
+        </div>
       <!-- ==================== \u6a21\u7d44 9: \u516c\u544a\u7ba1\u7406 ==================== -->
       <div id="erpView_announcements" class="hidden corp-card p-6 space-y-4">
         <div class="pb-3 border-b border-slate-100">
@@ -1399,11 +1399,12 @@
       <div class="space-y-4 text-sm">
         <!-- 1. \u5e74\u7d1a\u8207\u73ed\u7d1a\u7be9\u9078 -->
         <div>
-          <label class="block font-bold text-slate-800 mb-1.5">1. \u9078\u64c7\u532f\u51fa\u5b78\u751f\u7bc4\u570d (\u542b\u56db\u5e74\u7d1a\u5c08\u7528\u9078\u9805)</label>
+          <label class="block font-bold text-slate-800 mb-1.5">1. \u9078\u64c7\u532f\u51fa\u5b78\u751f\u7bc4\u570d</label>
           <select id="exportGradeScope" onchange="AdminPortal.onExportScopeChange(this.value)" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl font-bold text-slate-900 bg-slate-50 text-sm">
-            <option value="all" selected>\u5168\u6821\u6240\u6709\u5b78\u751f</option>
-            <option value="grade4">\ud83c\udf93 \u4e00\u6b21\u532f\u51fa\u6240\u6709\u300c\u56db\u5e74\u7d1a\u300d\u5b78\u751f (\u56db\u958b\u982d\u73ed\u7d1a)</option>
-            <option value="grade3">\ud83c\udf93 \u4e00\u6b21\u532f\u51fa\u6240\u6709\u300c\u4e09\u5e74\u7d1a\u300d\u5b78\u751f (\u4e09\u958b\u982d\u73ed\u7d1a)</option>
+            <option value="current" selected>\u76ee\u524d\u7be9\u9078\u7d50\u679c\uff08\u5168\u90e8\u9801\u9762\uff09</option>
+            <option value="all">\u5168\u6821\u5728\u5b78\u5b78\u751f</option>
+            <option value="grade4">\u4e00\u6b21\u532f\u51fa\u6240\u6709\u300c\u56db\u5e74\u7d1a\u300d\u5b78\u751f (\u56db\u958b\u982d\u73ed\u7d1a)</option>
+            <option value="grade3">\u4e00\u6b21\u532f\u51fa\u6240\u6709\u300c\u4e09\u5e74\u7d1a\u300d\u5b78\u751f (\u4e09\u958b\u982d\u73ed\u7d1a)</option>
             <option value="specific_class">\u7279\u5b9a\u73ed\u7d1a...</option>
           </select>
         </div>
@@ -1416,8 +1417,8 @@
           <label class="block font-bold text-slate-800 mb-1.5">2. \u9580\u6abb\u901a\u904e\u72c0\u6cc1\u904e\u6ffe</label>
           <select id="exportStatusFilter" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl font-bold text-slate-900 bg-slate-50 text-sm">
             <option value="all" selected>\u6240\u6709\u72c0\u614b (\u5305\u542b\u5408\u683c\u8207\u4e0d\u901a\u904e)</option>
-            <option value="failed_only" class="text-rose-600">\u274c \u50c5\u532f\u51fa\u300c\u4e0d\u901a\u904e (\u672a\u5408\u683c)\u300d\u540d\u55ae</option>
-            <option value="passed_only" class="text-emerald-600">\u2705 \u50c5\u532f\u51fa\u300c\u901a\u904e (\u5408\u683c)\u300d\u540d\u55ae</option>
+            <option value="failed_only" class="text-rose-600">\u50c5\u532f\u51fa\u300c\u4e0d\u901a\u904e (\u672a\u5408\u683c)\u300d\u540d\u55ae</option>
+            <option value="passed_only" class="text-emerald-600">\u50c5\u532f\u51fa\u300c\u901a\u904e (\u5408\u683c)\u300d\u540d\u55ae</option>
           </select>
         </div>
         <!-- 3. Excel \u5de5\u4f5c\u8868\u5206\u9801\u7d50\u69cb -->
@@ -1490,9 +1491,9 @@
         <div>
           <label class="block font-bold text-slate-800 mb-1.5 mt-2">\u8a72\u5b78\u671f\u72c0\u614b\u7d50\u679c (\u5c07\u9023\u52d5\u7e3d\u8868)</label>
           <select id="editRecordStatus" class="w-full px-3 py-2 border border-slate-300 rounded-lg font-bold">
-            <option value="\u5408\u683c" class="text-emerald-600">\u2705 \u5408\u683c (Passed)</option>
-            <option value="\u4e0d\u5408\u683c" class="text-rose-600">\u274c \u4e0d\u5408\u683c (Failed)</option>
-            <option value="\u514d\u6e2c" class="text-amber-600">\u26a0\ufe0f \u514d\u6e2c (Exempt)</option>
+            <option value="\u5408\u683c" class="text-emerald-600">\u5408\u683c</option>
+            <option value="\u4e0d\u5408\u683c" class="text-rose-600">\u4e0d\u5408\u683c</option>
+            <option value="\u514d\u6e2c" class="text-amber-600">\u514d\u6e2c</option>
           </select>
         </div>
         <div class="pt-4 border-t border-slate-200 flex gap-3">
@@ -1849,6 +1850,7 @@
     const root = document.getElementById('root');
     if (root) {
       root.innerHTML = rootHTML;
+      window.AdminUI?.init(root);
     }
   }
   if (document.readyState === 'loading') {
