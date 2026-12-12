@@ -386,15 +386,15 @@
             </div>
             <!-- \u5e74\u7d1a (\u5be6\u8cea\u7d81\u5b9a JS \u5e74\u7d1a\u9023\u52d5\u7be9\u9078) -->
             <select id="rosterEnrollYearFilter" class="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-700 focus:border-blue-600 focus:outline-none shadow-2xs min-w-[95px]">
-              <option value="">\u5e74\u7d1a</option>
+              <option value="">\u5168\u90e8</option>
             </select>
             <!-- \u73ed\u7d1a -->
             <select id="rosterClassFilter" class="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-700 focus:border-blue-600 focus:outline-none shadow-2xs min-w-[100px]">
-              <option value="">\u73ed\u7d1a</option>
+              <option value="">\u5168\u90e8</option>
             </select>
             <!-- \u72c0\u614b -->
             <select id="rosterStatusFilter" class="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-700 focus:border-blue-600 focus:outline-none shadow-2xs min-w-[95px]">
-              <option value="">\u72c0\u614b</option>
+              <option value="">\u5168\u90e8</option>
               <option value="\u5728\u5b78" selected>\u5728\u5b78</option>
               <option value="\u975e\u5728\u5b78">\u975e\u5728\u5b78</option>
             </select>
@@ -407,13 +407,13 @@
           <!-- \u9ede\u64ca\u3010\u66f4\u591a\u7be9\u9078\u3011\u5c55\u958b\u4e4b\u9032\u968e\u7be9\u9078\u5217 -->
           <div id="rosterMoreFiltersRow" class="hidden pt-2.5 border-t border-slate-200/60 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             <select id="rosterTrueYearFilter" class="bg-white border border-slate-200/90 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 focus:border-emerald-600 focus:outline-none shadow-2xs">
-              <option value="">\u5165\u5b78\u5e74 (\u5168\u9078)</option>
+              <option value="">\u5168\u90e8</option>
             </select>
             <select id="rosterAdmissionFilter" class="bg-white border border-slate-200/90 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 focus:border-emerald-600 focus:outline-none shadow-2xs">
-              <option value="">\u5165\u5b78\u65b9\u5f0f (\u5168\u9078)</option>
+              <option value="">\u5168\u90e8</option>
             </select>
             <select id="rosterIdentityFilter" class="bg-white border border-slate-200/90 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 focus:border-emerald-600 focus:outline-none shadow-2xs">
-              <option value="">\u8eab\u5206 (\u5168\u9078)</option>
+              <option value="">\u5168\u90e8</option>
             </select>
           </div>
         </div>
@@ -456,21 +456,21 @@
             </div>
             <!-- \u5e74\u7d1a -->
             <select id="thresholdEnrollYearFilter" class="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-700 focus:border-blue-600 focus:outline-none shadow-2xs min-w-[95px]">
-              <option value="">\u5e74\u7d1a</option>
+              <option value="">\u5168\u90e8</option>
             </select>
             <!-- \u73ed\u7d1a -->
             <select id="thresholdClassFilter" class="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-700 focus:border-blue-600 focus:outline-none shadow-2xs min-w-[100px]">
-              <option value="">\u73ed\u7d1a</option>
+              <option value="">\u5168\u90e8</option>
             </select>
             <!-- \u72c0\u614b -->
             <select id="thresholdRosterStatusFilter" class="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-700 focus:border-blue-600 focus:outline-none shadow-2xs min-w-[95px]">
               <option value="\u5728\u5b78" selected>\u5728\u5b78</option>
               <option value="\u975e\u5728\u5b78">\u975e\u5728\u5b78</option>
-              <option value="">\u5b78\u7c4d</option>
+              <option value="">\u5168\u90e8</option>
             </select>
             <!-- \u9580\u6abb\u7d50\u679c -->
             <select id="thresholdStatusFilter" class="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-700 focus:border-blue-600 focus:outline-none shadow-2xs min-w-[95px]">
-              <option value="">\u9580\u6abb</option>
+              <option value="">\u5168\u90e8</option>
               <option value="\u901a\u904e">\u901a\u904e</option>
               <option value="\u4e0d\u901a\u904e">\u672a\u904e</option>
               <option value="\u514d\u6e2c">\u514d\u6e2c</option>
@@ -484,13 +484,13 @@
           <!-- \u9ede\u64ca\u3010\u66f4\u591a\u7be9\u9078\u3011\u5c55\u958b\u4e4b\u9032\u968e\u7be9\u9078\u5217 -->
           <div id="thresholdMoreFiltersRow" class="hidden pt-2.5 border-t border-slate-200/60 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             <select id="thresholdTrueYearFilter" class="bg-white border border-slate-200/90 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 focus:border-emerald-600 focus:outline-none shadow-2xs">
-              <option value="">\u5165\u5b78\u5e74 (\u5168\u9078)</option>
+              <option value="">\u5168\u90e8</option>
             </select>
             <select id="thresholdAdmissionFilter" class="bg-white border border-slate-200/90 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 focus:border-emerald-600 focus:outline-none shadow-2xs">
-              <option value="">\u5165\u5b78\u65b9\u5f0f (\u5168\u9078)</option>
+              <option value="">\u5168\u90e8</option>
             </select>
             <select id="thresholdIdentityFilter" class="bg-white border border-slate-200/90 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 focus:border-emerald-600 focus:outline-none shadow-2xs">
-              <option value="">\u8eab\u5206 (\u5168\u9078)</option>
+              <option value="">\u5168\u90e8</option>
             </select>
           </div>
         </div>
@@ -597,10 +597,10 @@
             </div>
             <select id="recordsSemesterFilter" onchange="AdminPortal.resetRecordsPageAndRender()" class="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-700 focus:border-blue-600 focus:outline-none shadow-2xs min-w-[175px]">
               <option value="">\u9078\u64c7\u5b78\u671f</option>
-              <option value="all">\u6240\u6709\u5b78\u671f\uff08\u8f03\u6162\uff09</option>
+              <option value="all">\u5168\u90e8</option>
             </select>
             <select id="recordsResultFilter" onchange="AdminPortal.resetRecordsPageAndRender()" class="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-700 focus:border-blue-600 focus:outline-none shadow-2xs min-w-[125px]">
-              <option value="">\u5168\u90e8\u7d50\u679c</option>
+              <option value="">\u5168\u90e8</option>
               <option value="\u5408\u683c">\u5408\u683c</option>
               <option value="\u4e0d\u5408\u683c">\u4e0d\u5408\u683c</option>
               <option value="\u514d\u6e2c">\u514d\u6e2c</option>
@@ -663,12 +663,12 @@
           </div>
           <div class="w-full md:w-32">
             <select id="riskEnrollYearFilter" onchange="AdminPortal.resetRiskPageAndRender()" class="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-blue-400 cursor-pointer">
-              <option value="">\u6240\u6709\u5e74\u7d1a</option>
+              <option value="">\u5168\u90e8</option>
             </select>
           </div>
           <div class="w-full md:w-40">
             <select id="riskClassFilter" onchange="AdminPortal.resetRiskPageAndRender()" class="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-blue-400 cursor-pointer">
-              <option value="">\u6240\u6709\u73ed\u7d1a</option>
+              <option value="">\u5168\u90e8</option>
             </select>
           </div>
         </div>
@@ -705,22 +705,22 @@
             <label class="lookup-label" for="auditSearchInput">\u641c\u5c0b\u7d00\u9304</label>
           </div>
           <select id="auditOperatorFilter" onchange="AdminPortal.renderAuditLogs()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-700 focus:bg-white focus:outline-none focus:border-blue-400">
-            <option value="">\u6240\u6709\u64cd\u4f5c\u4eba</option>
+            <option value="">\u5168\u90e8</option>
           </select>
           <select id="auditActionFilter" onchange="AdminPortal.renderAuditLogs()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-700 focus:bg-white focus:outline-none focus:border-blue-400">
-            <option value="">\u6240\u6709\u52d5\u4f5c</option>
+            <option value="">\u5168\u90e8</option>
           </select>
           <select id="auditResultFilter" onchange="AdminPortal.renderAuditLogs()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-700 focus:bg-white focus:outline-none focus:border-blue-400">
-            <option value="">\u6240\u6709\u7d50\u679c</option>
+            <option value="">\u5168\u90e8</option>
             <option value="success">\u6210\u529f</option>
             <option value="failure">\u5931\u6557</option>
           </select>
-          <label class="relative block">
-            <span class="sr-only">\u958b\u59cb\u65e5\u671f</span>
+          <label class="admin-filter-date relative block">
+            <span class="date-caption">\u958b\u59cb\u65e5\u671f</span>
             <input id="auditDateFrom" type="date" onchange="AdminPortal.renderAuditLogs()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-700 focus:bg-white focus:outline-none focus:border-blue-400" title="\u958b\u59cb\u65e5\u671f">
           </label>
-          <label class="relative block">
-            <span class="sr-only">\u7d50\u675f\u65e5\u671f</span>
+          <label class="admin-filter-date relative block">
+            <span class="date-caption">\u7d50\u675f\u65e5\u671f</span>
             <input id="auditDateTo" type="date" onchange="AdminPortal.renderAuditLogs()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-700 focus:bg-white focus:outline-none focus:border-blue-400" title="\u7d50\u675f\u65e5\u671f">
           </label>
           <button type="button" onclick="AdminPortal.resetAuditFilters()" class="sm:col-span-2 xl:col-span-1 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-bold text-slate-600 whitespace-nowrap">\u6e05\u9664\u7be9\u9078</button>
@@ -880,7 +880,7 @@
             <p>\u76ee\u524d\u4f7f\u7528\u7684\u8a2d\u5b9a\uff08\u552f\u8b80\uff09</p>
             <dl>
               <div><dt>\u7562\u696d\u9580\u6abb</dt><dd id="paramPass"></dd></div>
-              <div><dt>\u76ee\u524d\u5b78\u671f</dt><dd id="paramSemester"></dd></div>
+              <div><dt>\u6700\u65b0\u532f\u5165\u5b78\u671f</dt><dd id="paramSemester"></dd></div>
               <div><dt>\u5b78\u6821\u4fe1\u7bb1\u7db2\u57df</dt><dd id="paramDomain"></dd></div>
               <div><dt>\u540d\u518a\u6bcf\u9801\u7b46\u6578</dt><dd id="paramRows"></dd></div>
             </dl>

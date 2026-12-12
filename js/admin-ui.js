@@ -47,7 +47,10 @@
   function refreshParameters() {
     const settings = window.FitnessStore.settings;
     byId('paramPass').textContent = (settings.requiredPassCount || 2) + ' \u6b21';
-    byId('paramSemester').textContent = settings.currentSemester || '\u672a\u8a2d\u5b9a';
+    const semester = window.FitnessStore.getLatestImportedSemester();
+    byId('paramSemester').textContent = semester
+      ? `${semester.slice(0, 3)} \u5b78\u5e74\u5ea6\u7b2c ${semester[3]} \u5b78\u671f\uff08${semester}\uff09`
+      : '\u5c1a\u7121\u532f\u5165\u8cc7\u6599';
     byId('paramDomain').textContent = settings.schoolDomain || '\u672a\u8a2d\u5b9a';
     byId('paramRows').textContent = window.AdminPortal.rosterPageSize + ' \u7b46';
   }

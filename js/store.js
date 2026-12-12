@@ -693,6 +693,24 @@ window.FitnessStore = {
   getLatestSemester(options = {}) {
     return this.getKnownSemesters(options).at(-1) || '';
   },
+  getLatestImportedSemester() {
+    let latest = '';
+    for (const record of this.getFitnessRecords()) {
+      const term = this.normalizeSemester(record.semester);
+      if (term > latest) latest = term;
+    }
+    const imported = new Set(Object.keys(this.settings.importHistory || {})
+      .map(term => this.normalizeSemester(term)).filter(term => term > latest));
+    if (imported.size) {
+      for (const student of this.getStudents()) {
+        for (const key of Object.keys(student.semesters || {})) {
+          const term = this.normalizeSemester(key);
+          if (term > latest && imported.has(term)) latest = term;
+        }
+      }
+    }
+    return latest;
+  },
   saveFitnessRecord(record) {
     if (!record || !record.studentId) return false;
     const records = this.getFitnessRecords();

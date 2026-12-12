@@ -587,24 +587,24 @@ window.AdminPortal = {
     const rClassFilter = document.getElementById('rosterClassFilter');
     if (rYearFilter && rClassFilter) {
       if (rYearFilter.children.length <= 1) {
-        rYearFilter.innerHTML = '<option value="">\u5e74\u7d1a</option>' + grades.map(g => `<option value="${g}">${gradesMap[g] || g}</option>`).join('');
+        rYearFilter.innerHTML = '<option value="">\u5168\u90e8</option>' + grades.map(g => `<option value="${g}">${gradesMap[g] || g}</option>`).join('');
       }
       const selYear = rYearFilter.value;
       const validClasses = Array.from(new Set(students.filter(s => !selYear || (s.className && s.className[2] === selYear)).map(s => s.className).filter(Boolean))).sort();
       const currentClass = rClassFilter.value;
-      rClassFilter.innerHTML = '<option value="">\u73ed\u7d1a</option>' + validClasses.map(c => `<option value="${c}">${c}</option>`).join('');
+      rClassFilter.innerHTML = '<option value="">\u5168\u90e8</option>' + validClasses.map(c => `<option value="${c}">${c}</option>`).join('');
       if (validClasses.includes(currentClass)) rClassFilter.value = currentClass;
     }
     const tYearFilter = document.getElementById('thresholdEnrollYearFilter');
     const tClassFilter = document.getElementById('thresholdClassFilter');
     if (tYearFilter && tClassFilter) {
       if (tYearFilter.children.length <= 1) {
-        tYearFilter.innerHTML = '<option value="">\u5e74\u7d1a</option>' + grades.map(g => `<option value="${g}">${gradesMap[g] || g}</option>`).join('');
+        tYearFilter.innerHTML = '<option value="">\u5168\u90e8</option>' + grades.map(g => `<option value="${g}">${gradesMap[g] || g}</option>`).join('');
       }
       const selYear = tYearFilter.value;
       const validClasses = Array.from(new Set(students.filter(s => !selYear || (s.className && s.className[2] === selYear)).map(s => s.className).filter(Boolean))).sort();
       const currentClass = tClassFilter.value;
-      tClassFilter.innerHTML = '<option value="">\u73ed\u7d1a</option>' + validClasses.map(c => `<option value="${c}">${c}</option>`).join('');
+      tClassFilter.innerHTML = '<option value="">\u5168\u90e8</option>' + validClasses.map(c => `<option value="${c}">${c}</option>`).join('');
       if (validClasses.includes(currentClass)) tClassFilter.value = currentClass;
     }
     const riYearFilter = document.getElementById('riskEnrollYearFilter');
@@ -613,12 +613,12 @@ window.AdminPortal = {
       const riskStudents = students.filter(s => s.status === '\u4e0d\u901a\u904e');
       const riskGrades = Array.from(new Set(riskStudents.map(s => s.className && s.className[2]).filter(Boolean))).sort();
       const currentYear = riYearFilter.value;
-      riYearFilter.innerHTML = '<option value="">\u5e74\u7d1a</option>' + riskGrades.map(g => `<option value="${g}">${gradesMap[g] || g}</option>`).join('');
+      riYearFilter.innerHTML = '<option value="">\u5168\u90e8</option>' + riskGrades.map(g => `<option value="${g}">${gradesMap[g] || g}</option>`).join('');
       if (riskGrades.includes(currentYear)) riYearFilter.value = currentYear;
       const selYear = riYearFilter.value;
       const validClasses = Array.from(new Set(riskStudents.filter(s => !selYear || (s.className && s.className[2] === selYear)).map(s => s.className).filter(Boolean))).sort();
       const currentClass = riClassFilter.value;
-      riClassFilter.innerHTML = '<option value="">\u73ed\u7d1a</option>' + validClasses.map(c => `<option value="${c}">${c}</option>`).join('');
+      riClassFilter.innerHTML = '<option value="">\u5168\u90e8</option>' + validClasses.map(c => `<option value="${c}">${c}</option>`).join('');
       if (validClasses.includes(currentClass)) riClassFilter.value = currentClass;
     }
     const uniqueTextOptions = (values) => Array.from(new Set(
@@ -627,20 +627,20 @@ window.AdminPortal = {
     const trueYears = uniqueTextOptions(students.map(s => s.enrollYear || window.FitnessStore.getEnrollYearFromStudentId(s.studentId)));
     const admissions = uniqueTextOptions(students.map(s => s.admissionMethod));
     const identities = uniqueTextOptions(students.map(s => s.identityStatus));
-    const populateDropdown = (id, options, defaultLabel) => {
+    const populateDropdown = (id, options) => {
       const el = document.getElementById(id);
       if (!el) return;
       const currentValue = el.value;
-      el.replaceChildren(new Option(defaultLabel, ''));
+      el.replaceChildren(new Option('\u5168\u90e8', ''));
       options.forEach(option => el.add(new Option(option, option)));
       el.value = options.includes(currentValue) ? currentValue : '';
     };
-    populateDropdown('rosterTrueYearFilter', trueYears, '\u5165\u5b78\u5e74');
-    populateDropdown('rosterAdmissionFilter', admissions, '\u5165\u5b78\u65b9\u5f0f (\u5168\u9078)');
-    populateDropdown('rosterIdentityFilter', identities, '\u8eab\u5206 (\u5168\u9078)');
-    populateDropdown('thresholdTrueYearFilter', trueYears, '\u5165\u5b78\u5e74');
-    populateDropdown('thresholdAdmissionFilter', admissions, '\u5165\u5b78\u65b9\u5f0f (\u5168\u9078)');
-    populateDropdown('thresholdIdentityFilter', identities, '\u8eab\u5206 (\u5168\u9078)');
+    populateDropdown('rosterTrueYearFilter', trueYears);
+    populateDropdown('rosterAdmissionFilter', admissions);
+    populateDropdown('rosterIdentityFilter', identities);
+    populateDropdown('thresholdTrueYearFilter', trueYears);
+    populateDropdown('thresholdAdmissionFilter', admissions);
+    populateDropdown('thresholdIdentityFilter', identities);
   },
   rosterOutcome: '',
   selectOutcome(value) {
@@ -1731,11 +1731,11 @@ window.AdminPortal = {
         records,
         includeCurrent: false
       }).reverse();
-      semesterFilter.innerHTML = '<option value="">\u9078\u64c7\u5b78\u671f</option><option value="all">\u5168\u90e8\u5b78\u671f</option>';
+      semesterFilter.innerHTML = '<option value="">\u9078\u64c7\u5b78\u671f</option><option value="all">\u5168\u90e8</option>';
       semesters.forEach(sem => {
         const option = document.createElement('option');
         option.value = sem;
-        option.textContent = `${sem.slice(0, 3)}-${sem.slice(3)} \u5b78\u671f`;
+        option.textContent = `${sem.slice(0, 3)}-${sem.slice(3)}`;
         semesterFilter.appendChild(option);
       });
       semesterFilter.value = semesters.includes(selectedSemester) || selectedSemester === 'all'
@@ -2224,7 +2224,7 @@ window.AdminPortal = {
     });
   },
   populateAuditFilterOptions(logs) {
-    const populate = (id, values, label) => {
+    const populate = (id, values) => {
       const el = document.getElementById(id);
       if (!el) return;
       const selected = el.value;
@@ -2233,13 +2233,13 @@ window.AdminPortal = {
         : (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
             '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
           })[char]);
-      el.innerHTML = `<option value="">${label}</option>` + values.map(value => `<option value="${escape(value)}">${escape(value)}</option>`).join('');
+      el.innerHTML = `<option value="">\u5168\u90e8</option>` + values.map(value => `<option value="${escape(value)}">${escape(value)}</option>`).join('');
       if (values.includes(selected)) el.value = selected;
     };
     const operators = Array.from(new Set(logs.map(log => log.operator).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'zh-Hant'));
     const actions = Array.from(new Set(logs.map(log => log.action).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'zh-Hant'));
-    populate('auditOperatorFilter', operators, '\u6240\u6709\u64cd\u4f5c\u4eba');
-    populate('auditActionFilter', actions, '\u6240\u6709\u52d5\u4f5c');
+    populate('auditOperatorFilter', operators);
+    populate('auditActionFilter', actions);
   },
   renderAuditLogs() {
     const allLogs = window.FitnessStore.getLogs();
