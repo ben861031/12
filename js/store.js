@@ -426,7 +426,7 @@ window.FitnessStore = {
     newData.passCount = totalPass;
     const isExempt = (Number(newData.isExemptAthleteOrDisabled) > 0) || (exemptAdd > 0) || /\u514d\u6e2c|\u8eab\u969c|\u9ad4\u4fdd/.test(newData.specialIdentity || '');
     const reqPass = this.settings.requiredPassCount || 2;
-    if (isExempt) {
+    if (isExempt && !newData.manualStatusOverride) {
       newData.status = '\u901a\u904e';
       newData.deficitCount = 0;
     } else if (newData.manualStatusOverride) {
@@ -446,16 +446,20 @@ window.FitnessStore = {
     });
     return newData;
   },
-  bulkUpdateStatus(studentIds, newStatus, specialIdentity = '', notes = '', operatorName = '') {
+  bulkUpdateStatus(studentIds, newStatus, specialIdentity = undefined, notes = '', operatorName = '') {
     operatorName = operatorName || this.getCurrentOperatorName();
     if (!studentIds || studentIds.length === 0) return;
     const students = this.getStudents();
     let updatedCount = 0;
+    const names = [];
+    const required = Number(this.settings.requiredPassCount) || 2;
     students.forEach(s => {
       if (studentIds.includes(s.studentId)) {
         if (newStatus) {
           s.status = newStatus;
-          s.deficitCount = newStatus === '\u901a\u904e' ? 0 : Math.max(0, 2 - (s.passCount || 0));
+          s.manualStatusOverride = newStatus;
+          names.push(s.name + '\uff08' + s.studentId + '\uff09');
+          s.deficitCount = newStatus === '\u901a\u904e' ? 0 : Math.max(0, required - (s.passCount || 0));
         }
         if (specialIdentity !== undefined) s.specialIdentity = specialIdentity;
         if (notes) s.notes = notes;
@@ -463,13 +467,13 @@ window.FitnessStore = {
         updatedCount++;
       }
     });
-    this.saveStudents(students);
     this.selectedStudentIds.clear();
+    this.saveStudents(students);
     this.addAuditLog({
       operator: operatorName,
       action: '\u6279\u91cf\u4f5c\u696d',
       studentId: 'MULTI',
-      details: `\u6279\u91cf\u4fee\u6539 ${updatedCount} \u4f4d\u5b78\u751f\u72c0\u614b\u70ba [${newStatus}]`
+      details: `\u6279\u91cf\u4fee\u6539 ${updatedCount} \u4f4d\u5b78\u751f\u72c0\u614b\u70ba [${newStatus}]\uff1a${names.join("\u3001")}`
     });
     return updatedCount;
   },
@@ -812,7 +816,7 @@ window.FitnessStore = {
       const reqPass = this.settings.requiredPassCount || 2;
       let newStatus = student.status;
       let deficitCount = 0;
-      if (isExempt) {
+      if (isExempt && !student.manualStatusOverride) {
         newStatus = '\u901a\u904e';
       } else if (student.manualStatusOverride) {
         newStatus = student.manualStatusOverride;

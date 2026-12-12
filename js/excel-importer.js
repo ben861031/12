@@ -1,4 +1,9 @@
 window.FitnessImporter = {
+  isPassingMark(value) {
+    const mark = String(value ?? '').replace(/\s/g, '');
+    if (/[\u672a\u4e0d\u7121]\u901a\u904e|[\u672a\u4e0d]\u5408\u683c|[\u672a\u4e0d]\u53ca\u683c|\u4e0d\u5408|\u672a\u5408|\u4e0d\u9054\u6a19/.test(mark)) return false;
+    return /^(1|V|\u5408|\u2713|\u2714)$/i.test(mark) || /\u901a\u904e|\u5408\u683c|\u53ca\u683c|\u514d\u6e2c/.test(mark);
+  },
   normalizeRosterStatus(status, fallback = '\u5728\u5b78') {
     const value = String(status || '').trim();
     if (!value) return fallback;
@@ -445,14 +450,14 @@ window.FitnessImporter = {
               let rowSemestersToUpdate = [];
               if (semPassStatusIdx !== -1) {
                 const val = rowParsedData.semPassStatusVal;
-                const isPass = val === '1' || val.includes('\u901a\u904e') || val.includes('\u5408') || val === 'V';
+                const isPass = this.isPassingMark(val);
                 if (importSemester) {
                   rowSemestersToUpdate.push({ sem: importSemester, isPass });
                 }
               } else if (semesterIndices.length > 0) {
                 semesterIndices.forEach(sItem => {
                   const val = values[sItem.index] || '0';
-                  const isPass = val === '1' || val.includes('\u901a\u904e') || val.includes('\u5408') || val === 'V';
+                  const isPass = this.isPassingMark(val);
                   rowSemestersToUpdate.push({ sem: sItem.semester, isPass });
                 });
               }
@@ -482,13 +487,13 @@ window.FitnessImporter = {
               let explicitPasses = 0;
               semesterIndices.forEach(sItem => {
                 const val = values[sItem.index] || '0';
-                if (val === '1' || val.includes('\u901a\u904e') || val.includes('\u5408') || val === 'V') explicitPasses++;
+                if (this.isPassingMark(val)) explicitPasses++;
               });
               if (rowParsedData.transferCreditVal === '1' || Number(rowParsedData.transferCreditVal) > 0) explicitPasses += 1;
               if (rowParsedData.athleteCreditVal === '2' || Number(rowParsedData.athleteCreditVal) === 2) explicitPasses += 2;
-              const isExcelNotPassed = rowParsedData.statusVal.includes('\u4e0d\u901a\u904e');
+              const isExcelNotPassed = rowParsedData.statusVal && !this.isPassingMark(rowParsedData.statusVal);
               const excelDeficit = (rowParsedData.deficitVal && !isNaN(rowParsedData.deficitVal)) ? parseInt(rowParsedData.deficitVal) : 0;
-              if (explicitPasses >= 2 && (isExcelNotPassed || excelDeficit > 0)) {
+              if (explicitPasses >= (Number(window.FitnessStore.settings?.requiredPassCount) || 2) && (isExcelNotPassed || excelDeficit > 0)) {
                 logicConflicts.push({
                   rowNum,
                   studentId,
@@ -627,7 +632,7 @@ window.FitnessImporter = {
       }
       if (!student.semesters) student.semesters = {};
       if (item.semPassStatusVal !== '' || item.sitReach !== '') {
-        const isSemPass = item.semPassStatusVal === '1' || item.semPassStatusVal.includes('\u901a\u904e');
+        const isSemPass = this.isPassingMark(item.semPassStatusVal);
         let shouldUpdateStatus = true;
         if (resolution === 'keep_db' && conflictSet.has(`${item.studentId}_${targetSemester}`)) {
           shouldUpdateStatus = false;
@@ -666,7 +671,7 @@ window.FitnessImporter = {
       } else {
         item.semesterIndices.forEach(sItem => {
           const val = item.values[sItem.index] || '0';
-          const isPass = val === '1' || val.includes('\u901a\u904e') || val.includes('\u5408') || val === 'V';
+          const isPass = this.isPassingMark(val);
           if (resolution === 'overwrite' || !conflictSet.has(`${item.studentId}_${sItem.semester}`)) {
             student.semesters[sItem.semester] = isPass ? 1 : 0;
           }
@@ -693,19 +698,24 @@ window.FitnessImporter = {
       }
       student.passCount = totalPass;
       const isExempt = (Number(student.isExemptAthleteOrDisabled) > 0) || (Number(student.exemptCredit) > 0);
-      const isForcePass = (logicResolution === 'force_pass' && totalPass >= 2);
+      const required = Number(window.FitnessStore.settings?.requiredPassCount) || 2;
+      const isForcePass = (logicResolution === 'force_pass' && totalPass >= required);
       if (isExempt || isForcePass) {
         student.status = '\u901a\u904e';
         student.deficitCount = 0;
       } else if (item.statusVal) {
-        student.status = item.statusVal.includes('\u4e0d\u901a\u904e') ? '\u4e0d\u901a\u904e' : '\u901a\u904e';
-        student.deficitCount = student.status === '\u901a\u904e' ? 0 : Math.max(0, 2 - totalPass);
+        student.status = this.isPassingMark(item.statusVal) ? '\u901a\u904e' : '\u4e0d\u901a\u904e';
+        student.deficitCount = student.status === '\u901a\u904e' ? 0 : Math.max(0, required - totalPass);
       } else {
-        student.status = totalPass >= 2 ? '\u901a\u904e' : '\u4e0d\u901a\u904e';
-        student.deficitCount = student.status === '\u901a\u904e' ? 0 : Math.max(0, 2 - totalPass);
+        student.status = totalPass >= required ? '\u901a\u904e' : '\u4e0d\u901a\u904e';
+        student.deficitCount = student.status === '\u901a\u904e' ? 0 : Math.max(0, required - totalPass);
       }
       if (item.deficitVal && !isNaN(item.deficitVal) && !isForcePass) {
         student.deficitCount = parseInt(item.deficitVal);
+      }
+      if (student.manualStatusOverride) {
+        student.status = student.manualStatusOverride;
+        student.deficitCount = student.status === '\u901a\u904e' ? 0 : Math.max(0, required - totalPass);
       }
       student.updatedAt = new Date().toLocaleDateString('zh-TW');
       updatedCount++;

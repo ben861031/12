@@ -424,7 +424,7 @@
               <thead>
                 <tr>
                   <th class="w-[5%] text-center">
-                    <input type="checkbox" id="thresholdSelectAll" onchange="AdminPortal.toggleThresholdPageSelection(this.checked)" class="w-4 h-4 rounded border-slate-300 cursor-pointer" title="\u9078\u53d6\u76ee\u524d\u9801\u9762">
+                    <input type="checkbox" id="rosterSelectAll" onchange="AdminPortal.togglePageSelection(this.checked)" class="w-4 h-4 rounded border-slate-300 cursor-pointer" title="\u9078\u53d6\u76ee\u524d\u9801\u9762">
                   </th>
                   <th class="w-[12%] text-left">\u73ed\u7d1a</th>
                   <th class="w-[15%] text-left">\u5b78\u865f</th>
@@ -500,7 +500,7 @@
               <thead>
                 <tr>
                   <th class="w-[3%] text-center">
-                    <input type="checkbox" onchange="AdminPortal.toggleSelectAll(this.checked)" class="w-4 h-4 rounded border-slate-300 cursor-pointer">
+                    <input type="checkbox" id="thresholdSelectAll" onchange="AdminPortal.togglePageSelection(this.checked)" class="w-4 h-4 rounded border-slate-300 cursor-pointer" title="\u9078\u53d6\u76ee\u524d\u9801\u9762">
                   </th>
                   <th class="w-[12%] text-left">\u73ed\u7d1a</th>
                   <th class="w-[11%] text-left">\u5b78\u865f</th>
@@ -826,15 +826,15 @@
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
                 </div>
                 <div>
-                  <h4 class="font-extrabold text-slate-900 text-base">\u5168\u6821\u9580\u6abb\u8cc7\u6599\u81ea\u52d5\u6821\u6b63</h4>
-                  <p class="text-xs font-medium text-slate-500 mt-0.5">\u81ea\u52d5\u91cd\u65b0\u6383\u63cf\u6240\u6709\u6aa2\u6e2c\u6578\u64da\u4e26\u91cd\u65b0\u7d50\u7b97\u901a\u904e\u72c0\u614b</p>
+                  <h4 class="font-extrabold text-slate-900 text-base">\u5168\u6821\u7562\u696d\u9580\u6abb\u6aa2\u67e5</h4>
+                  <p class="text-xs text-slate-500 mt-1">\u5148\u9810\u89bd\u5dee\u7570\uff0c\u78ba\u8a8d\u5f8c\u624d\u66f4\u65b0\u3002</p>
                 </div>
               </div>
-              <p class="text-xs text-slate-600 leading-relaxed mb-5">\u5982\u532f\u5165\u6a94\u6848\u5305\u542b\u908f\u8f2f\u932f\u8aa4\u6216\u4fee\u6539\u9580\u6abb\u57fa\u6e96\uff0c\u53ef\u57f7\u884c\u81ea\u52d5\u6821\u6b63\uff0c\u8b93\u7cfb\u7d71\u91cd\u65b0\u8a08\u7b97\u6bcf\u4f4d\u5b78\u751f\u7684\u901a\u904e\u5b78\u671f\u8ecc\u8de1\u8207\u9580\u6abb\u7d50\u679c\u3002</p>
+              <p class="text-sm text-slate-600 mb-5">\u4f9d\u5404\u5b78\u671f\u901a\u904e\u8a3b\u8a18\u3001\u8f49\u5b78\u62b5\u514d\u8207\u5df2\u6838\u5b9a\u514d\u6e2c\u8cc7\u6599\u6aa2\u67e5\u3002\u4fdd\u7559\u4eba\u5de5\u6838\u5b9a\u3001\u5df2\u901a\u904e\u72c0\u614b\u53ca\u8f03\u9ad8\u7684\u65e2\u6709\u6b21\u6578\u3002</p>
             </div>
             <button onclick="AdminPortal.auditAndFixAllData()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm shadow-2xs transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-              <span>\u7acb\u5373\u91cd\u65b0\u7a3d\u6838\u8207\u6821\u6b63\u9580\u6abb</span>
+              <span>\u6aa2\u67e5\u4e26\u9810\u89bd\u5dee\u7570</span>
             </button>
           </div>
           <!-- \u55ae\u7368\u522a\u9664\u7279\u5b9a\u5b78\u671f\u7d00\u9304 -->
@@ -1069,8 +1069,9 @@
           <div>
             <label class="block font-bold text-slate-700 mb-1.5">\u9580\u6abb\u901a\u904e\u72c0\u614b</label>
             <select id="thresholdSelectStatus" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl font-bold text-slate-900 text-sm">
-              <option value="\u901a\u904e">\u901a\u904e (\u5408\u683c)</option>
-              <option value="\u4e0d\u901a\u904e">\u4e0d\u901a\u904e (\u672a\u5408\u683c)</option>
+              <option value="\u901a\u904e">\u4eba\u5de5\u6838\u5b9a\u901a\u904e</option>
+              <option value="\u4e0d\u901a\u904e">\u4eba\u5de5\u6838\u5b9a\u4e0d\u901a\u904e</option>
+              <option value="auto">\u4f9d\u6b21\u6578\u81ea\u52d5\u5224\u5b9a</option>
             </select>
           </div>
         </div>
@@ -1337,7 +1338,7 @@
         <span class="text-lg">\ud83d\udca1</span>
         <div>
           <strong>\u8aaa\u660e\uff1a</strong>
-          \u7cfb\u7d71\u5075\u6e2c\u5230\u4e0b\u5217\u5b78\u751f<strong>\u5be6\u969b\u901a\u904e\u6b21\u6578\u5df2\u9054 2 \u6b21 (\u6216\u4eab\u6709\u514d\u6e2c\u8cc7\u683c)</strong>\uff0c\u4f46\u60a8\u532f\u5165\u7684 Excel \u6a94\u6848\u537b\u6a19\u793a\u4ed6\u5011\u70ba\u300c\u4e0d\u901a\u904e\u300d\u6216\u300c\u9700\u88dc\u6b21\u6578 > 0\u300d\u3002\u8acb\u9078\u64c7\u8981\u5982\u4f55\u8655\u7406\u9019\u6279\u8cc7\u6599\uff1a
+          \u7cfb\u7d71\u5075\u6e2c\u5230\u4e0b\u5217\u5b78\u751f<strong>\u901a\u904e\u6b21\u6578\u5df2\u9054\u8a2d\u5b9a\u9580\u6abb</strong>\uff0c\u4f46\u532f\u5165\u6a94\u6848\u4ecd\u6a19\u793a\u300c\u4e0d\u901a\u904e\u300d\u6216\u5c1a\u9700\u88dc\u6e2c\u3002\u8acb\u9078\u64c7\u8655\u7406\u65b9\u5f0f\u3002
         </div>
       </div>
       <div class="flex-1 overflow-auto bg-slate-50 border border-slate-200 rounded-xl mb-4 relative min-h-[150px]">

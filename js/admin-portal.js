@@ -258,6 +258,10 @@ window.AdminPortal = {
     }
   },
   switchView(viewName) {
+    if (viewName !== this.activeView) {
+      window.FitnessStore.selectedStudentIds.clear();
+      document.getElementById('batchActionBar')?.classList.add('hidden');
+    }
     this.closeAccountMenu();
     if (this.currentAdminUser?.role === 'staff' && (viewName === 'settings' || viewName === 'logs')) {
       this.showToast('\u4e00\u822c\u6559\u8077\u54e1\u6b0a\u9650\u7121\u6b0a\u5b58\u53d6\u7cfb\u7d71\u8a2d\u5b9a\u8207\u64cd\u4f5c\u7d00\u9304', 'warning');
@@ -678,7 +682,7 @@ window.AdminPortal = {
       return `
         <tr class="${isSelected ? 'selected' : ''}">
           <td class="w-[5%] text-center">
-            <input type="checkbox" 
+            <input type="checkbox" data-student-id="${attr(s.studentId)}"
                    onchange="AdminPortal.toggleStudentSelect('${attr(s.studentId)}', this.checked)" 
                    ${isSelected ? 'checked' : ''} 
                    class="w-4 h-4 rounded text-blue-600 border-slate-300 cursor-pointer">
@@ -827,12 +831,6 @@ window.AdminPortal = {
         </tr>
       `;
     }).join('');
-    const selectAll = document.getElementById('thresholdSelectAll');
-    if (selectAll) {
-      const selectedOnPage = pageRows.filter(s => selectedSet.has(s.studentId)).length;
-      selectAll.checked = pageRows.length > 0 && selectedOnPage === pageRows.length;
-      selectAll.indeterminate = selectedOnPage > 0 && selectedOnPage < pageRows.length;
-    }
     this.renderThresholdPagination(filtered.length);
     this.updateBatchActionBar();
   },
@@ -855,15 +853,6 @@ window.AdminPortal = {
     this.thresholdPage = Math.max(1, this.thresholdPage + delta);
     this.renderThresholdAudit();
     document.querySelector('#erpView_threshold .corp-table-container')?.scrollTo({ top: 0, behavior: 'smooth' });
-  },
-  toggleThresholdPageSelection(isChecked) {
-    document.querySelectorAll('#erpThresholdTbody input[data-student-id]').forEach(input => {
-      const studentId = input.getAttribute('data-student-id');
-      if (!studentId) return;
-      if (isChecked) window.FitnessStore.selectedStudentIds.add(studentId);
-      else window.FitnessStore.selectedStudentIds.delete(studentId);
-    });
-    this.renderThresholdAudit();
   },
   openRosterEditModal(studentId) {
     const student = window.FitnessStore.getStudentById(studentId);
@@ -1153,7 +1142,11 @@ window.AdminPortal = {
     const inputNotes = document.getElementById('thresholdInputNotes');
     if (header) header.textContent = `\u5b78\u865f\uff1a${student.studentId} | \u5b78\u751f\uff1a${student.name} (${student.className})`;
     if (inputPassCount) inputPassCount.value = student.passCount || 0;
-    if (selectStatus) selectStatus.value = student.status || '\u4e0d\u901a\u904e';
+    if (selectStatus) {
+      const required = Number(window.FitnessStore.settings.requiredPassCount) || 2;
+      const calculated = Number(student.passCount) >= required || Number(student.isExemptAthleteOrDisabled) > 0 || Number(student.exemptCredit) > 0 ? '\u901a\u904e' : '\u4e0d\u901a\u904e';
+      selectStatus.value = student.manualStatusOverride || (student.status && student.status !== calculated ? student.status : 'auto');
+    }
     if (selectTransfer) selectTransfer.value = student.isTransfer || 0;
     if (selectAthlete) {
       const specText = `${student.specialIdentity || ''} ${student.identityStatus || ''} ${student.otherNotes || ''} ${student.reason || ''}`;
@@ -1244,13 +1237,9 @@ window.AdminPortal = {
     let calculatedPassCount = semPassSum + transferAdd + exemptAdd;
     let finalPassCount = Math.max(inputPassCount, calculatedPassCount);
     const reqPass = window.FitnessStore.settings.requiredPassCount || 2;
-    let finalStatus = selectStatus || '\u4e0d\u901a\u904e';
-    const isExempt = selectAthlete > 0 || exemptAdd > 0;
-    if (isExempt) {
-      finalStatus = '\u901a\u904e';
-    } else if (finalPassCount >= reqPass) {
-      finalStatus = '\u901a\u904e';
-    }
+    const automatic = selectAthlete > 0 || finalPassCount >= reqPass ? '\u901a\u904e' : '\u4e0d\u901a\u904e';
+    const finalStatus = selectStatus === 'auto' ? automatic : selectStatus || automatic;
+    const manualStatusOverride = selectStatus === 'auto' ? '' : finalStatus;
     let updatedSpecialIdentity = currentStudent.specialIdentity || '';
     if (selectAthlete === 1) updatedSpecialIdentity = '\u9ad4\u4fdd\u751f';
     else if (selectAthlete === 2) updatedSpecialIdentity = '\u8eab\u5fc3\u969c\u7919';
@@ -1258,6 +1247,7 @@ window.AdminPortal = {
     const updated = {
       ...currentStudent,
       passCount: finalPassCount,
+      manualStatusOverride,
       status: finalStatus,
       isTransfer: selectTransfer,
       transferCredit: transferAdd,
@@ -1281,39 +1271,48 @@ window.AdminPortal = {
     }
     this.renderCurrentView();
   },
-  toggleSelectAll(isChecked) {
-    const students = window.FitnessStore.getStudents();
-    if (isChecked) {
-      students.forEach(s => window.FitnessStore.selectedStudentIds.add(s.studentId));
-    } else {
-      window.FitnessStore.selectedStudentIds.clear();
-    }
+  pageSelectionInputs() {
+    if (!['roster', 'threshold'].includes(this.activeView)) return [];
+    const tbody = this.activeView === 'roster' ? 'erpRosterTbody' : 'erpThresholdTbody';
+    return [...document.querySelectorAll('#' + tbody + ' input[data-student-id]')];
+  },
+  togglePageSelection(checked) {
+    const selected = window.FitnessStore.selectedStudentIds;
+    selected.clear();
+    if (checked) this.pageSelectionInputs().forEach(input => selected.add(input.dataset.studentId));
     this.renderCurrentView();
   },
   updateBatchActionBar() {
-    const bar = document.getElementById('batchActionBar');
-    const badge = document.getElementById('batchSelectedCountBadge');
-    const count = window.FitnessStore.selectedStudentIds.size;
-    if (count > 0 && (this.activeView === 'roster' || this.activeView === 'threshold')) {
-      if (bar) bar.classList.remove('hidden');
-      if (badge) badge.textContent = count;
-    } else {
-      if (bar) bar.classList.add('hidden');
+    const inputs = this.pageSelectionInputs();
+    const visible = new Set(inputs.map(input => input.dataset.studentId));
+    const selected = window.FitnessStore.selectedStudentIds;
+    for (const id of selected) if (!visible.has(id)) selected.delete(id);
+    const header = document.getElementById(this.activeView + 'SelectAll');
+    if (header) {
+      header.disabled = !inputs.length;
+      header.checked = inputs.length > 0 && selected.size === inputs.length;
+      header.indeterminate = selected.size > 0 && !header.checked;
     }
+    document.getElementById('batchActionBar')?.classList.toggle('hidden', selected.size === 0);
+    const badge = document.getElementById('batchSelectedCountBadge');
+    if (badge) badge.textContent = selected.size;
   },
   batchPassSelected() {
-    const ids = Array.from(window.FitnessStore.selectedStudentIds);
-    if (ids.length === 0) return;
-    window.FitnessStore.batchUpdateStatus(ids, '\u901a\u904e');
-    window.FitnessStore.selectedStudentIds.clear();
-    this.showToast(`\u5df2\u6210\u529f\u8a2d\u5b9a ${ids.length} \u4f4d\u5b78\u751f\u70ba\u300c\u901a\u904e\u300d`, 'success');
+    this.applyPageStatus('\u901a\u904e');
   },
   batchFailSelected() {
-    const ids = Array.from(window.FitnessStore.selectedStudentIds);
-    if (ids.length === 0) return;
-    window.FitnessStore.batchUpdateStatus(ids, '\u4e0d\u901a\u904e');
-    window.FitnessStore.selectedStudentIds.clear();
-    this.showToast(`\u5df2\u6210\u529f\u8a2d\u5b9a ${ids.length} \u4f4d\u5b78\u751f\u70ba\u300c\u4e0d\u901a\u904e\u300d`, 'warning');
+    this.applyPageStatus('\u4e0d\u901a\u904e');
+  },
+  applyPageStatus(status) {
+    this.updateBatchActionBar();
+    const store = window.FitnessStore;
+    const students = store.getStudents().filter(s => store.selectedStudentIds.has(s.studentId));
+    if (!students.length) return;
+    const names = students.map(s => s.name + '\uff08' + s.studentId + '\uff09').join('\u3001');
+    if (!confirm(`\u5c07\u672c\u9801 ${students.length} \u4f4d\u5b78\u751f\u7684\u7562\u696d\u9580\u6abb\u4eba\u5de5\u6838\u5b9a\u70ba\u300c${status}\u300d\uff1f\n${names}\n\u53ef\u65bc\u9580\u6abb\u7de8\u8f2f\u6539\u56de\u300c\u4f9d\u6b21\u6578\u81ea\u52d5\u5224\u5b9a\u300d\u3002`)) return;
+    const count = store.bulkUpdateStatus(students.map(s => s.studentId), status);
+    this.renderCurrentView();
+    this.showToast(`\u5df2\u5c07 ${count} \u4f4d\u5b78\u751f\u8a2d\u70ba\u300c${status}\u300d`, 'success');
   },
   batchCopyEmails() {
     const students = this.getValidStudents();
@@ -1479,6 +1478,7 @@ window.AdminPortal = {
   },
   renderDashboard() {
     this.renderHeaderSummary();
+    document.getElementById('individualMatches')?.remove();
     const searchInput = document.getElementById('individualSearchInput');
     if (searchInput) searchInput.value = '';
     const resultArea = document.getElementById('individualSearchResultArea');
@@ -1487,6 +1487,7 @@ window.AdminPortal = {
     if (emptyArea) emptyArea.classList.add('hidden');
   },
   searchIndividualRecord() {
+    document.getElementById('individualMatches')?.remove();
     const searchInput = document.getElementById('individualSearchInput');
     if (!searchInput) return;
     const query = searchInput.value.trim().toLowerCase();
@@ -1498,7 +1499,31 @@ window.AdminPortal = {
       return;
     }
     const students = window.FitnessStore.getStudents();
-    const student = students.find(s => s.studentId.toLowerCase() === query || s.name.toLowerCase() === query);
+    const exact = students.find(s => String(s.studentId).toLowerCase() === query);
+    const matches = exact ? [exact] : students.filter(s => String(s.name || '').trim().toLowerCase() === query);
+    if (matches.length > 1) {
+      resultArea.classList.add('hidden');
+      emptyArea.classList.add('hidden');
+      const list = document.createElement('div');
+      list.id = 'individualMatches';
+      list.className = 'corp-card p-4 space-y-2';
+      list.textContent = `\u627e\u5230 ${matches.length} \u4f4d\u540c\u540d\u5b78\u751f\uff0c\u8acb\u4f9d\u73ed\u7d1a\u53ca\u5b78\u865f\u9078\u64c7`;
+      for (const item of matches) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'block w-full text-left rounded-xl bg-slate-50 hover:bg-blue-50 p-3';
+        button.textContent = [item.name, item.className, item.studentId, this.normalizeRosterStatus(item.rosterStatus)].join('\u3000');
+        button.onclick = () => {
+          searchInput.value = item.studentId;
+          this.searchIndividualRecord();
+        };
+        list.append(button);
+      }
+      resultArea.before(list);
+      searchInput.addEventListener('input', () => list.remove(), { once: true });
+      return;
+    }
+    const student = matches[0];
     if (!student) {
       resultArea.classList.add('hidden');
       emptyArea.classList.remove('hidden');
@@ -1722,10 +1747,10 @@ window.AdminPortal = {
           <td class="font-bold text-slate-700">${r.semester}</td>
           <td class="font-mono font-bold text-slate-900">${r.studentId}</td>
           <td class="font-bold text-slate-800">${studentName}</td>
-          <td>${r.scores?.sitAndReach || '-'}</td>
-          <td>${r.scores?.standingLongJump || '-'}</td>
-          <td>${r.scores?.sitUps || '-'}</td>
-          <td>${r.scores?.cardio || '-'}</td>
+          <td>${r.scores?.sitAndReach ?? '-'}</td>
+          <td>${r.scores?.standingLongJump ?? '-'}</td>
+          <td>${r.scores?.sitUps ?? '-'}</td>
+          <td>${r.scores?.cardio ?? '-'}</td>
           <td>
             <span class="px-2.5 py-1 rounded-md border text-xs font-bold ${statusClass}">
               ${displayStatus}
@@ -1790,15 +1815,15 @@ window.AdminPortal = {
     document.getElementById('editRecordStudentId').textContent = studentId;
     document.getElementById('editRecordSemester').value = semester;
     if (document.getElementById('editRecordHeight')) {
-      document.getElementById('editRecordHeight').value = record.scores?.height || record.height || '';
+      document.getElementById('editRecordHeight').value = record.scores?.height ?? record.height ?? '';
     }
     if (document.getElementById('editRecordWeight')) {
-      document.getElementById('editRecordWeight').value = record.scores?.weight || record.weight || '';
+      document.getElementById('editRecordWeight').value = record.scores?.weight ?? record.weight ?? '';
     }
-    document.getElementById('editRecordSitAndReach').value = record.scores?.sitAndReach || '';
-    document.getElementById('editRecordStandingLongJump').value = record.scores?.standingLongJump || '';
-    document.getElementById('editRecordSitUps').value = record.scores?.sitUps || '';
-    document.getElementById('editRecordCardio').value = record.scores?.cardio || '';
+    document.getElementById('editRecordSitAndReach').value = record.scores?.sitAndReach ?? '';
+    document.getElementById('editRecordStandingLongJump').value = record.scores?.standingLongJump ?? '';
+    document.getElementById('editRecordSitUps').value = record.scores?.sitUps ?? '';
+    document.getElementById('editRecordCardio').value = record.scores?.cardio ?? '';
     const displayStatus = record.status || (record.isPassed ? '\u5408\u683c' : '\u4e0d\u5408\u683c');
     document.getElementById('editRecordStatus').value = displayStatus;
     const modal = document.getElementById('recordEditModal');
@@ -2503,50 +2528,61 @@ window.AdminPortal = {
     });
   },
   auditAndFixAllData() {
-    if (!confirm('\u7cfb\u7d71\u5c07\u6703\u91cd\u65b0\u8a08\u7b97\u5168\u6821\u5b78\u751f\u7684\u53ca\u683c\u6b21\u6578\uff0c\n\u82e5\u6709\u5b78\u751f\u5be6\u969b\u53ca\u683c\u6b21\u6578\u5df2\u9054 2 \u6b21 (\u6216\u4eab\u6709\u514d\u6e2c\u8cc7\u683c) \u4f46\u88ab\u932f\u8aa4\u6a19\u8a18\u70ba\u300c\u4e0d\u901a\u904e\u300d\uff0c\u5c07\u6703\u88ab\u5f37\u5236\u4fee\u6b63\u70ba\u300c\u901a\u904e\u300d\u3002\n\n\u78ba\u5b9a\u8981\u57f7\u884c\u55ce\uff1f')) {
-      return;
-    }
-    const students = window.FitnessStore.getStudents();
-    let fixCount = 0;
-    students.forEach(s => {
-      let semPassSum = 0;
-      if (s.semesters) {
-        Object.values(s.semesters).forEach(v => {
-          if (Number(v) === 1) semPassSum++;
-        });
+    const store = window.FitnessStore;
+    const required = Number(store.settings.requiredPassCount) || 2;
+    const students = store.getStudents();
+    const changes = [];
+    let protectedCount = 0;
+    const updated = students.map(student => {
+      if (student.manualStatusOverride || String(student.reason || '').trim()) {
+        protectedCount++;
+        return student;
       }
-      const admMethod = s.admissionMethod || '';
-      const identity = s.identityStatus || '';
-      let tCredit = Number(s.transferCredit) || 0;
-      let eCredit = Number(s.exemptCredit) || 0;
-      let isTrans = Number(s.isTransfer) || 0;
-      let isExempt = Number(s.isExemptAthleteOrDisabled) || 0;
-      if (admMethod.includes('\u8f49\u5b78\u8003')) { tCredit = 1; isTrans = 1; }
-      if (admMethod.includes('\u904b\u52d5\u7e3e\u512a')) { eCredit = 2; isExempt = 1; }
-      if (identity.includes('\u8eab\u5fc3\u969c\u7919')) { eCredit = 2; isExempt = 1; }
-      s.transferCredit = tCredit;
-      s.isTransfer = isTrans;
-      s.exemptCredit = eCredit;
-      s.isExemptAthleteOrDisabled = isExempt;
-      let totalPass = semPassSum + tCredit + eCredit;
-      s.passCount = totalPass;
-      if (totalPass >= 2 || isExempt > 0 || eCredit > 0) {
-        if (s.status !== '\u901a\u904e' || (s.deficitCount !== undefined && s.deficitCount > 0)) {
-          s.status = '\u901a\u904e';
-          s.deficitCount = 0;
-          s.updatedAt = new Date().toLocaleDateString('zh-TW');
-          fixCount++;
-        }
-      }
+      const terms = new Set(Object.entries(student.semesters || {})
+        .filter(([,flag]) => Number(flag) === 1)
+        .map(([term]) => store.normalizeSemester(term)).filter(Boolean));
+      const credits = Number(student.transferCredit || 0) + Number(student.exemptCredit || 0);
+      const oldCount = Number(student.passCount || 0);
+      const count = Math.max(oldCount, terms.size + credits);
+      if (!Number.isSafeInteger(count) || count < 0) return student;
+      const exempt = Number(student.isExemptAthleteOrDisabled) > 0 || Number(student.exemptCredit) > 0;
+      const status = student.status === '\u901a\u904e' || exempt || count >= required ? '\u901a\u904e' : '\u4e0d\u901a\u904e';
+      const deficitCount = status === '\u901a\u904e' ? 0 : Math.max(0, required - count);
+      if (count === oldCount && status === student.status && deficitCount === Number(student.deficitCount ?? deficitCount)) return student;
+      changes.push(`${student.name}\uff08${student.studentId}\uff09\u901a\u904e ${oldCount} \u2192 ${count} \u6b21\uff0c${student.status} \u2192 ${status}\uff0c\u5c1a\u7f3a ${student.deficitCount ?? '\u2014'} \u2192 ${deficitCount} \u6b21`);
+      return { ...student, passCount: count, status, deficitCount, updatedAt: new Date().toLocaleDateString('zh-TW') };
     });
-    if (fixCount > 0) {
-      window.FitnessStore.saveStudents(students);
-      this.renderCurrentView();
-      this.showToast(`\u2705 \u7a3d\u6838\u5b8c\u6210\uff01\u5171\u8a08\u81ea\u52d5\u4fee\u6b63\u4e86 ${fixCount} \u4f4d\u5b78\u751f\u7684\u9580\u6abb\u72c0\u614b\u3002`, 'success');
-    } else {
-      this.showToast(`\u2705 \u7a3d\u6838\u5b8c\u6210\uff01\u6240\u6709\u5b78\u751f\u7684\u8cc7\u6599\u7686\u7b26\u5408\u908f\u8f2f\uff0c\u7121\u9700\u4fee\u6b63\u3002`, 'info');
+    const summary = `\u9580\u6abb ${required} \u6b21\uff0c\u6aa2\u67e5 ${students.length} \u4eba\uff0c\u7565\u904e\u4eba\u5de5\u6838\u5b9a\u6216\u6709\u7570\u52d5\u539f\u56e0 ${protectedCount} \u4eba\uff0c\u5efa\u8b70\u66f4\u65b0 ${changes.length} \u4eba`;
+    if (!changes.length) return this.showToast(summary, 'info');
+    const dialog = document.createElement('dialog');
+    dialog.className = 'm-auto w-full max-w-2xl rounded-2xl p-6 shadow-xl backdrop:bg-slate-900/40';
+    dialog.innerHTML = `<h3 class="text-lg font-bold">\u5168\u6821\u7562\u696d\u9580\u6abb\u6aa2\u67e5</h3>
+      <p class="my-3"></p><ol class="max-h-[48vh] overflow-auto divide-y"></ol>
+      <form method="dialog" class="mt-4 flex gap-3 justify-end">
+        <button value="cancel" class="p-3">\u53d6\u6d88</button>
+        <button value="apply" class="p-3 bg-blue-600 text-white rounded-xl">\u78ba\u8a8d\u66f4\u65b0 ${changes.length} \u4eba</button>
+      </form>`;
+    dialog.querySelector('p').textContent = summary;
+    const list = dialog.querySelector('ol');
+    for (const description of changes) {
+      const row = document.createElement('li');
+      row.className = 'py-2';
+      row.textContent = description;
+      list.append(row);
     }
-    this.recordAudit('\u5168\u6821\u9580\u6abb\u8cc7\u6599\u6821\u6b63', `\u5b8c\u6210\u5168\u6821 ${students.length} \u4f4d\u5b78\u751f\u8cc7\u6599\u7a3d\u6838\uff0c\u81ea\u52d5\u4fee\u6b63 ${fixCount} \u4f4d\u5b78\u751f`);
+    const snapshot = JSON.stringify(students);
+    dialog.onclose = () => {
+      dialog.remove();
+      if (dialog.returnValue !== 'apply') return;
+      if (snapshot !== JSON.stringify(store.getStudents()) || required !== (Number(store.settings.requiredPassCount) || 2)) {
+        return this.showToast('\u8cc7\u6599\u5df2\u6709\u66f4\u65b0\uff0c\u8acb\u91cd\u65b0\u6aa2\u67e5\u3002', 'warning');
+      }
+      store.saveStudents(updated);
+      this.recordAudit('\u5168\u6821\u9580\u6abb\u8cc7\u6599\u6821\u6b63', summary + '\u3002' + changes.join('\uff1b'));
+      this.showToast(`\u5df2\u66f4\u65b0 ${changes.length} \u4f4d\u5b78\u751f\u7684\u9580\u6abb\u8cc7\u6599`, 'success');
+    };
+    document.body.append(dialog);
+    dialog.showModal();
   },
   renderAnnouncementsManagement() {
     const tbody = document.getElementById('erpAnnouncementsTbody');
@@ -3070,6 +3106,7 @@ window.AdminPortal = {
     } else if (inputId === 'thresholdSearchInput') {
       this.resetThresholdPageAndRender();
     } else if (inputId === 'individualSearchInput') {
+      document.getElementById('individualMatches')?.remove();
       const area = document.getElementById('individualSearchResultArea');
       const empty = document.getElementById('individualSearchEmpty');
       if (area) area.classList.add('hidden');
